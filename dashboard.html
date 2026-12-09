@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef3f8;
+ color:#222;
+}
+header{
+ background:#073b78;
+ color:white;
+ padding:18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+header h2{margin:0;font-size:20px}
+button{
+ border:0;
+ padding:10px 15px;
+ border-radius:6px;
+ cursor:pointer;
+}
+.logout{background:#e74c3c;color:white}
+.container{padding:20px}
+.welcome{
+ background:white;
+ padding:20px;
+ border-radius:10px;
+ margin-bottom:20px;
+}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px;
+}
+.card{
+ background:white;
+ padding:22px 12px;
+ border-radius:12px;
+ text-align:center;
+ box-shadow:0 2px 8px #0001;
+ cursor:pointer;
+}
+.card:hover{background:#e6f0ff}
+.card .emoji{font-size:32px}
+.card h3{font-size:16px;color:#073b78}
+.content{
+ background:white;
+ padding:20px;
+ margin-top:20px;
+ border-radius:10px;
+ min-height:140px;
+}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+<button class="logout" id="logoutBtn">লগআউট</button>
+</header>
+
+<div class="container">
+
+<div class="welcome">
+<h2>স্বাগতম, অ্যাডমিন!</h2>
+<p>School Management System</p>
+<p id="adminEmail">লোড হচ্ছে...</p>
+</div>
+
+<div class="cards">
+
+<div class="card" onclick="showPage('dashboard')">
+<div class="emoji">🏠</div>
+<h3>ড্যাশবোর্ড</h3>
+</div>
+
+<div class="card" onclick="showPage('students')">
+<div class="emoji">👨‍🎓</div>
+<h3>শিক্ষার্থী</h3>
+</div>
+
+<div class="card" onclick="showPage('teachers')">
+<div class="emoji">👩‍🏫</div>
+<h3>শিক্ষক</h3>
+</div>
+
+<div class="card" onclick="showPage('admission')">
+<div class="emoji">📋</div>
+<h3>ভর্তি</h3>
+</div>
+
+<div class="card" onclick="showPage('fees')">
+<div class="emoji">💰</div>
+<h3>বেতন ও ফি</h3>
+</div>
+
+<div class="card" onclick="showPage('results')">
+<div class="emoji">📝</div>
+<h3>পরীক্ষা</h3>
+</div>
+
+<div class="card" onclick="showPage('notices')">
+<div class="emoji">📢</div>
+<h3>নোটিশ</h3>
+</div>
+
+<div class="card" onclick="showPage('settings')">
+<div class="emoji">⚙️</div>
+<h3>সেটিংস</h3>
+</div>
+
+</div>
+
+<div class="content">
+<h2 id="pageTitle">🏠 স্কুল ড্যাশবোর্ড</h2>
+<p id="pageDescription">
+ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সিস্টেমে আপনাকে স্বাগতম।
+</p>
+</div>
+
+</div>
+
+<footer>
+© ইসলামপুর উচ্চ বিদ্যালয় | School Management System
+</footer>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+signOut
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
+authDomain: "islampur-school-management.firebaseapp.com",
+projectId: "islampur-school-management",
+storageBucket: "islampur-school-management.firebasestorage.app",
+messagingSenderId: "333169724117",
+appId: "1:333169724117:web:38de197622db607040f05c",
+measurementId: "G-CYFVXT35ZF"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// লগইন যাচাই
+onAuthStateChanged(auth, (user) => {
+ if(user){
+  document.getElementById("adminEmail").innerText =
+  "লগইন: " + user.email;
+ }else{
+  window.location.replace("admin.html");
+ }
+});
+
+// লগআউট
+document.getElementById("logoutBtn").onclick =
+async function(){
+ await signOut(auth);
+ window.location.replace("admin.html");
+};
+
+// Dashboard Menu
+window.showPage = function(page){
+
+const titles = {
+dashboard:"🏠 ড্যাশবোর্ড",
+students:"👨‍🎓 শিক্ষার্থী ব্যবস্থাপনা",
+teachers:"👩‍🏫 শিক্ষক ব্যবস্থাপনা",
+admission:"📋 ভর্তি ব্যবস্থাপনা",
+fees:"💰 বেতন ও ফি",
+results:"📝 পরীক্ষার ফলাফল",
+notices:"📢 নোটিশ",
+settings:"⚙️ সেটিংস"
+};
+
+const descriptions = {
+dashboard:"স্কুল ম্যানেজমেন্ট সিস্টেমে স্বাগতম।",
+students:"এখানে শিক্ষার্থীদের তথ্য সংরক্ষণ ও পরিচালনা করা হবে।",
+teachers:"এখানে শিক্ষক-কর্মচারীদের তথ্য রাখা হবে।",
+admission:"নতুন শিক্ষার্থীদের ভর্তি তথ্য পরিচালনা করা হবে।",
+fees:"শিক্ষার্থীদের বেতন ও ফি পরিচালনা করা হবে।",
+results:"পরীক্ষার ফলাফল সংরক্ষণ ও প্রকাশ করা হবে।",
+notices:"স্কুলের নোটিশ প্রকাশ ও পরিচালনা করা হবে।",
+settings:"স্কুলের প্রয়োজনীয় সেটিংস পরিচালনা করা হবে।"
+};
+
+document.getElementById("pageTitle").innerText =
+titles[page];
+
+document.getElementById("pageDescription").innerText =
+descriptions[page];
+
+};
+
+</script>
+
+</body>
+</html>
