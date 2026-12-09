@@ -5,8 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Login - ইসলামপুর উচ্চ বিদ্যালয়</title>
+
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
 body{
  margin:0;
  font-family:Arial,sans-serif;
@@ -15,20 +18,30 @@ body{
  justify-content:center;
  align-items:center;
  min-height:100vh;
+ padding:15px;
 }
 .login-box{
  background:white;
- width:90%;
- max-width:380px;
+ width:100%;
+ max-width:400px;
  padding:30px;
  border-radius:15px;
  box-shadow:0 5px 25px #0002;
  text-align:center;
 }
-h2{color:#073b78}
+.logo{
+ font-size:45px;
+}
+h2{
+ color:#073b78;
+ margin:10px 0;
+}
+p{
+ color:#555;
+}
 input{
  width:100%;
- padding:13px;
+ padding:14px;
  margin:10px 0;
  border:1px solid #ccc;
  border-radius:7px;
@@ -36,7 +49,7 @@ input{
 }
 button{
  width:100%;
- padding:13px;
+ padding:14px;
  background:#073b78;
  color:white;
  border:0;
@@ -44,73 +57,183 @@ button{
  font-size:17px;
  cursor:pointer;
 }
-#message{margin-top:15px;color:#087b37}
+button:disabled{
+ background:#888;
+}
+#message{
+ margin-top:15px;
+ font-size:14px;
+ overflow-wrap:anywhere;
+}
+.success{
+ color:green;
+}
+.error{
+ color:red;
+}
+.footer{
+ margin-top:25px;
+ font-size:12px;
+ color:#777;
+}
 </style>
 </head>
+
 <body>
 
 <div class="login-box">
+
+<div class="logo">🎓</div>
+
 <h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
-<p>অ্যাডমিন লগইন</p>
+
+<p>স্কুল ম্যানেজমেন্ট সিস্টেম</p>
+
+<h3>🔐 অ্যাডমিন লগইন</h3>
 
 <form id="loginForm">
-<input type="email" id="email"
-placeholder="Admin Email" required>
 
-<input type="password" id="password"
-placeholder="Password" required>
+<input
+ type="email"
+ id="email"
+ placeholder="Admin Email"
+ autocomplete="username"
+ required
+>
 
-<button type="submit">লগইন করুন</button>
+<input
+ type="password"
+ id="password"
+ placeholder="Password"
+ autocomplete="current-password"
+ required
+>
+
+<button type="submit" id="loginButton">
+লগইন করুন
+</button>
+
 </form>
 
 <p id="message"></p>
+
+<div class="footer">
+© ইসলামপুর উচ্চ বিদ্যালয়
+<br>
+School Management System
+</div>
+
 </div>
 
 <script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
+// Firebase App Import
 import {
-getAuth,
-signInWithEmailAndPassword
+ initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+// Firebase Authentication Import
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-// এখানে আপনার Firebase Web App Config বসাবেন
+// Firebase Configuration
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_AUTH_DOMAIN",
+
+ apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
+
+ authDomain: "islampur-school-management.firebaseapp.com",
+
  projectId: "islampur-school-management",
- storageBucket: "YOUR_STORAGE_BUCKET",
- messagingSenderId: "YOUR_SENDER_ID",
- appId: "YOUR_APP_ID"
+
+ storageBucket: "islampur-school-management.firebasestorage.app",
+
+ messagingSenderId: "333169724117",
+
+ appId: "1:333169724117:web:38de197622db607040f05c",
+
+ measurementId: "G-CYFVXT35ZF"
+
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
+// Initialize Authentication
 const auth = getAuth(app);
 
-document.getElementById("loginForm")
-.addEventListener("submit", async function(e){
+// Login Form
+const loginForm = document.getElementById("loginForm");
+
+const message = document.getElementById("message");
+
+const loginButton = document.getElementById("loginButton");
+
+// Login Function
+loginForm.addEventListener("submit", async (e) => {
 
  e.preventDefault();
 
- const email = document.getElementById("email").value;
+ const email = document.getElementById("email").value.trim();
+
  const password = document.getElementById("password").value;
- const message = document.getElementById("message");
+
+ message.className = "";
 
  message.innerText = "লগইন হচ্ছে...";
 
+ loginButton.disabled = true;
+
  try {
-   const result = await signInWithEmailAndPassword(
-     auth, email, password
+
+   const userCredential =
+   await signInWithEmailAndPassword(
+     auth,
+     email,
+     password
    );
 
-   message.innerText = "লগইন সফল হয়েছে! UID: " + result.user.uid;
+   const user = userCredential.user;
+
+   message.className = "success";
+
+   message.innerText =
+   "লগইন সফল হয়েছে!";
+
+   // Dashboard redirect
+   window.location.href = "dashboard.html";
 
  } catch(error) {
-   message.innerText = "লগইন হয়নি: " + error.message;
+
+   message.className = "error";
+
+   if(error.code === "auth/invalid-credential"){
+     message.innerText =
+     "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।";
+   }
+   else if(error.code === "auth/invalid-api-key"){
+     message.innerText =
+     "Firebase API Key সঠিক নয়।";
+   }
+   else if(error.code === "auth/too-many-requests"){
+     message.innerText =
+     "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।";
+   }
+   else {
+     message.innerText =
+     "লগইন হয়নি: " + error.message;
+   }
+
+ } finally {
+
+   loginButton.disabled = false;
+
  }
 
 });
+
 </script>
 
 </body>
