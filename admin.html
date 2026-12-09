@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - ইসলামপুর উচ্চ বিদ্যালয়</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef3f8;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ min-height:100vh;
+}
+.login-box{
+ background:white;
+ width:90%;
+ max-width:380px;
+ padding:30px;
+ border-radius:15px;
+ box-shadow:0 5px 25px #0002;
+ text-align:center;
+}
+h2{color:#073b78}
+input{
+ width:100%;
+ padding:13px;
+ margin:10px 0;
+ border:1px solid #ccc;
+ border-radius:7px;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:13px;
+ background:#073b78;
+ color:white;
+ border:0;
+ border-radius:7px;
+ font-size:17px;
+ cursor:pointer;
+}
+#message{margin-top:15px;color:#087b37}
+</style>
+</head>
+<body>
+
+<div class="login-box">
+<h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
+<p>অ্যাডমিন লগইন</p>
+
+<form id="loginForm">
+<input type="email" id="email"
+placeholder="Admin Email" required>
+
+<input type="password" id="password"
+placeholder="Password" required>
+
+<button type="submit">লগইন করুন</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+// এখানে আপনার Firebase Web App Config বসাবেন
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_AUTH_DOMAIN",
+ projectId: "islampur-school-management",
+ storageBucket: "YOUR_STORAGE_BUCKET",
+ messagingSenderId: "YOUR_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e){
+
+ e.preventDefault();
+
+ const email = document.getElementById("email").value;
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("message");
+
+ message.innerText = "লগইন হচ্ছে...";
+
+ try {
+   const result = await signInWithEmailAndPassword(
+     auth, email, password
+   );
+
+   message.innerText = "লগইন সফল হয়েছে! UID: " + result.user.uid;
+
+ } catch(error) {
+   message.innerText = "লগইন হয়নি: " + error.message;
+ }
+
+});
+</script>
+
+</body>
+</html>
