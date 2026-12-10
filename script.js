@@ -6,8 +6,6 @@ import {
   collection,
   addDoc,
   getDocs,
-  query,
-  orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -18,343 +16,198 @@ import {
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-// =================================
-// FIREBASE CONFIGURATION
-// =================================
-
-// Firebase Console থেকে নিজের সম্পূর্ণ Configuration বসাবেন।
-
+// FIREBASE CONFIG
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
-  measurementId: "YOUR_MEASUREMENT_ID"
+  apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
+  authDomain: "islampur-school-management.firebaseapp.com",
+  databaseURL: "https://islampur-school-management-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "islampur-school-management",
+  storageBucket: "islampur-school-management.firebasestorage.app",
+  messagingSenderId: "333169724117",
+  appId: "1:333169724117:web:38de197622db607040f05c",
+  measurementId: "G-CYFVXT35ZF"
 };
 
-// Firebase চালু
+// INITIALIZE
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-// =================================
-// HELPER FUNCTIONS
-// =================================
+// LOGIN
+window.adminLogin = async function () {
+  const email = document.getElementById("email")?.value;
+  const password = document.getElementById("password")?.value;
 
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[c]);
-}
-
-function showMessage(message) {
-  alert(message);
-}
-
-// =================================
-// ADMIN LOGIN
-// =================================
-
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const email = $("adminEmail").value.trim();
-  const password = $("adminPassword").value;
-
-  $("loginMessage").textContent = "লগইন হচ্ছে...";
+  if (!email || !password) {
+    alert("ইমেইল ও পাসওয়ার্ড লিখুন");
+    return;
+  }
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    $("loginMessage").textContent = "";
+    alert("লগইন সফল হয়েছে");
+    location.reload();
   } catch (error) {
-    $("loginMessage").textContent =
-      "লগইন ব্যর্থ: " + error.message;
+    alert("লগইন ব্যর্থ: " + error.message);
   }
-});
+};
 
-// =================================
-// AUTH STATUS
-// =================================
+// LOGOUT
+window.adminLogout = async function () {
+  await signOut(auth);
+  location.reload();
+};
 
-onAuthStateChanged(auth, async user => {
+// LOGIN STATUS
+onAuthStateChanged(auth, user => {
+  const login = document.getElementById("loginSection");
+  const dashboard = document.getElementById("dashboardSection");
+
+  if (login) login.style.display = user ? "none" : "block";
+  if (dashboard) dashboard.style.display = user ? "block" : "none";
 
   if (user) {
-    $("loginBox").hidden = true;
-    $("appContent").hidden = false;
-
-    await loadStudents();
-    await loadTeachers();
-    await loadNotices();
-
-  } else {
-    $("loginBox").hidden = false;
-    $("appContent").hidden = true;
+    loadStudents();
+    loadTeachers();
+    loadNotices();
   }
-
 });
 
-// =================================
-// STUDENT MANAGEMENT
-// =================================
+// ADD STUDENT
+window.addStudent = async function () {
+  if (!auth.currentUser) return alert("আগে লগইন করুন");
 
-$("studentForm").addEventListener("submit", async e => {
-  e.preventDefault();
+  const name = document.getElementById("studentName")?.value;
+  const roll = document.getElementById("studentRoll")?.value;
+  const className = document.getElementById("studentClass")?.value;
 
-  if (!auth.currentUser) {
-    return showMessage("প্রথমে লগইন করুন।");
+  if (!name || !roll || !className) {
+    return alert("শিক্ষার্থীর সব তথ্য পূরণ করুন");
   }
-
-  const student = {
-    name: $("studentName").value.trim(),
-    roll: $("studentRoll").value.trim(),
-    studentClass: $("studentClass").value,
-    phone: $("studentPhone").value.trim(),
-    createdAt: serverTimestamp()
-  };
 
   try {
-    await addDoc(collection(db, "students"), student);
+    await addDoc(collection(db, "students"), {
+      name, roll, className,
+      createdAt: serverTimestamp()
+    });
 
-    showMessage("শিক্ষার্থী সফলভাবে যোগ হয়েছে!");
-    $("studentForm").reset();
-
-    await loadStudents();
-
+    alert("শিক্ষার্থী যোগ হয়েছে");
+    loadStudents();
   } catch (error) {
-    showMessage("শিক্ষার্থী যোগ হয়নি: " + error.message);
+    alert("সমস্যা: " + error.message);
   }
-});
+};
 
+// LOAD STUDENTS
 async function loadStudents() {
-  try {
-    const q = query(
-      collection(db, "students"),
-      orderBy("createdAt", "desc")
-    );
-
-    const snapshot = await getDocs(q);
-
-    let html = `
-      <table>
-        <tr>
-          <th>নাম</th>
-          <th>রোল</th>
-          <th>শ্রেণি</th>
-          <th>মোবাইল</th>
-        </tr>
-    `;
-
-    snapshot.forEach(document => {
-      const s = document.data();
-
-      html += `
-        <tr>
-          <td>${escapeHTML(s.name)}</td>
-          <td>${escapeHTML(s.roll)}</td>
-          <td>${escapeHTML(s.studentClass)}</td>
-          <td>${escapeHTML(s.phone)}</td>
-        </tr>
-      `;
-    });
-
-    html += "</table>";
-
-    $("studentList").innerHTML = snapshot.empty
-      ? "কোনো শিক্ষার্থী পাওয়া যায়নি।"
-      : html;
-
-    $("studentCount").textContent =
-      snapshot.size.toLocaleString("bn-BD");
-
-  } catch (error) {
-    console.error("Student Error:", error);
-    $("studentList").textContent =
-      "শিক্ষার্থীর তথ্য লোড হয়নি: " + error.message;
-  }
-}
-
-// =================================
-// TEACHER MANAGEMENT
-// =================================
-
-$("teacherForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!auth.currentUser) {
-    return showMessage("প্রথমে লগইন করুন।");
-  }
-
-  const teacher = {
-    name: $("teacherName").value.trim(),
-    subject: $("teacherSubject").value.trim(),
-    phone: $("teacherPhone").value.trim(),
-    createdAt: serverTimestamp()
-  };
+  const list = document.getElementById("studentList");
+  if (!list) return;
 
   try {
-    await addDoc(collection(db, "teachers"), teacher);
-
-    showMessage("শিক্ষক সফলভাবে যোগ হয়েছে!");
-    $("teacherForm").reset();
-
-    await loadTeachers();
-
-  } catch (error) {
-    showMessage("শিক্ষক যোগ হয়নি: " + error.message);
-  }
-});
-
-async function loadTeachers() {
-  try {
-    const snapshot = await getDocs(
-      query(
-        collection(db, "teachers"),
-        orderBy("createdAt", "desc")
-      )
-    );
-
-    let html = `
-      <table>
-        <tr>
-          <th>শিক্ষকের নাম</th>
-          <th>বিষয়</th>
-          <th>মোবাইল</th>
-        </tr>
-    `;
-
-    snapshot.forEach(document => {
-      const t = document.data();
-
-      html += `
-        <tr>
-          <td>${escapeHTML(t.name)}</td>
-          <td>${escapeHTML(t.subject)}</td>
-          <td>${escapeHTML(t.phone)}</td>
-        </tr>
-      `;
-    });
-
-    html += "</table>";
-
-    $("teacherList").innerHTML = snapshot.empty
-      ? "কোনো শিক্ষক যোগ করা হয়নি।"
-      : html;
-
-    $("teacherCount").textContent =
-      snapshot.size.toLocaleString("bn-BD");
-
-  } catch (error) {
-    console.error("Teacher Error:", error);
-    $("teacherList").textContent =
-      "শিক্ষকের তথ্য লোড হয়নি: " + error.message;
-  }
-}
-
-// =================================
-// NOTICE MANAGEMENT
-// =================================
-
-$("noticeForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!auth.currentUser) {
-    return showMessage("প্রথমে লগইন করুন।");
-  }
-
-  const notice = {
-    title: $("noticeTitle").value.trim(),
-    content: $("noticeText").value.trim(),
-    createdAt: serverTimestamp()
-  };
-
-  try {
-    await addDoc(collection(db, "notices"), notice);
-
-    showMessage("নোটিশ প্রকাশ হয়েছে!");
-    $("noticeForm").reset();
-
-    await loadNotices();
-
-  } catch (error) {
-    showMessage("নোটিশ প্রকাশ হয়নি: " + error.message);
-  }
-});
-
-async function loadNotices() {
-  try {
-    const snapshot = await getDocs(
-      query(
-        collection(db, "notices"),
-        orderBy("createdAt", "desc")
-      )
-    );
-
-    const list = $("noticeList");
+    const snapshot = await getDocs(collection(db, "students"));
     list.innerHTML = "";
 
-    snapshot.forEach(document => {
-      const n = document.data();
-
-      const item = document.createElement("div");
-      item.className = "notice-item";
-
-      const title = document.createElement("h3");
-      title.textContent = n.title;
-
-      const content = document.createElement("p");
-      content.textContent = n.content;
-
-      item.append(title, content);
+    snapshot.forEach(doc => {
+      const s = doc.data();
+      const item = document.createElement("p");
+      item.textContent = `${s.name} | রোল: ${s.roll} | শ্রেণি: ${s.className}`;
       list.appendChild(item);
     });
-
-    if (snapshot.empty) {
-      list.textContent = "এখনো কোনো নোটিশ প্রকাশ হয়নি।";
-    }
-
-    $("noticeCount").textContent =
-      snapshot.size.toLocaleString("bn-BD");
-
   } catch (error) {
-    console.error("Notice Error:", error);
-    $("noticeList").textContent =
-      "নোটিশ লোড হয়নি: " + error.message;
+    console.error(error);
   }
 }
 
-// =================================
-// MOBILE MENU
-// =================================
+// ADD TEACHER
+window.addTeacher = async function () {
+  if (!auth.currentUser) return alert("আগে লগইন করুন");
 
-window.toggleMenu = function() {
-  $("sidebar").classList.toggle("active");
-};
+  const name = document.getElementById("teacherName")?.value;
+  const subject = document.getElementById("teacherSubject")?.value;
+  const phone = document.getElementById("teacherPhone")?.value;
 
-document.querySelectorAll(".sidebar a").forEach(link => {
-  link.addEventListener("click", () => {
-    $("sidebar").classList.remove("active");
-  });
-});
+  if (!name || !subject || !phone) {
+    return alert("শিক্ষকের সব তথ্য পূরণ করুন");
+  }
 
-// =================================
-// ADMIN LOGOUT
-// =================================
-
-window.adminLogout = async function() {
   try {
-    await signOut(auth);
-    showMessage("লগআউট সফল হয়েছে।");
+    await addDoc(collection(db, "teachers"), {
+      name, subject, phone,
+      createdAt: serverTimestamp()
+    });
+
+    alert("শিক্ষক যোগ হয়েছে");
+    loadTeachers();
   } catch (error) {
-    showMessage("লগআউট হয়নি: " + error.message);
+    alert("সমস্যা: " + error.message);
   }
 };
 
-console.log("IslamPur School Management System Ready");
+// LOAD TEACHERS
+async function loadTeachers() {
+  const list = document.getElementById("teacherList");
+  if (!list) return;
+
+  try {
+    const snapshot = await getDocs(collection(db, "teachers"));
+    list.innerHTML = "";
+
+    snapshot.forEach(doc => {
+      const t = doc.data();
+      const item = document.createElement("p");
+      item.textContent = `${t.name} | বিষয়: ${t.subject} | মোবাইল: ${t.phone}`;
+      list.appendChild(item);
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// ADD NOTICE
+window.addNotice = async function () {
+  if (!auth.currentUser) return alert("আগে লগইন করুন");
+
+  const title = document.getElementById("noticeTitle")?.value;
+  const message = document.getElementById("noticeMessage")?.value;
+
+  if (!title || !message) {
+    return alert("নোটিশের তথ্য লিখুন");
+  }
+
+  try {
+    await addDoc(collection(db, "notices"), {
+      title, message,
+      createdAt: serverTimestamp()
+    });
+
+    alert("নোটিশ প্রকাশ হয়েছে");
+    loadNotices();
+  } catch (error) {
+    alert("সমস্যা: " + error.message);
+  }
+};
+
+// LOAD NOTICES
+async function loadNotices() {
+  const list = document.getElementById("noticeList");
+  if (!list) return;
+
+  try {
+    const snapshot = await getDocs(collection(db, "notices"));
+    list.innerHTML = "";
+
+    snapshot.forEach(doc => {
+      const n = doc.data();
+      const item = document.createElement("div");
+      const heading = document.createElement("h4");
+      const paragraph = document.createElement("p");
+
+      heading.textContent = n.title;
+      paragraph.textContent = n.message;
+      item.append(heading, paragraph);
+      list.appendChild(item);
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
