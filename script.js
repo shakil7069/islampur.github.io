@@ -14,9 +14,9 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// ===================================
+// =====================================
 // 1. FIREBASE CONFIGURATION
-// ===================================
+// =====================================
 
 const firebaseConfig = {
   apiKey: "আপনার_API_KEY",
@@ -27,26 +27,25 @@ const firebaseConfig = {
   appId: "আপনার_APP_ID"
 };
 
-// Firebase চালু
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// ===================================
-// 2. সাধারণ সেটিংস
-// ===================================
+// =====================================
+// 2. DATABASE COLLECTIONS
+// =====================================
 
 const studentCollection = collection(db, "students");
+const teacherCollection = collection(db, "teachers");
 const noticeCollection = collection(db, "notices");
 
 let students = [];
+let teachers = [];
 let notices = [];
 
-// বাংলা সংখ্যা
 function bnNumber(number) {
   return Number(number).toLocaleString("bn-BD");
 }
 
-// HTML নিরাপদে দেখানো
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -57,9 +56,9 @@ function safeText(value) {
   })[char]);
 }
 
-// ===================================
-// 3. শিক্ষার্থী যোগ
-// ===================================
+// =====================================
+// 3. STUDENT MANAGEMENT
+// =====================================
 
 const studentForm = document.getElementById("studentForm");
 
@@ -72,7 +71,7 @@ studentForm.addEventListener("submit", async function(e) {
   const phone = document.getElementById("studentPhone").value.trim();
 
   if (!name || !roll || !studentClass) {
-    alert("সব প্রয়োজনীয় তথ্য পূরণ করুন।");
+    alert("শিক্ষার্থীর প্রয়োজনীয় তথ্য পূরণ করুন।");
     return;
   }
 
@@ -87,22 +86,20 @@ studentForm.addEventListener("submit", async function(e) {
 
     alert("শিক্ষার্থী সফলভাবে যোগ হয়েছে!");
     studentForm.reset();
+
     await loadStudents();
 
   } catch (error) {
     console.error(error);
-    alert("তথ্য সংরক্ষণ হয়নি: " + error.message);
+    alert("শিক্ষার্থী যোগ হয়নি: " + error.message);
   }
 });
 
-// ===================================
-// 4. শিক্ষার্থীর তথ্য লোড
-// ===================================
+// শিক্ষার্থী লোড
 
 async function loadStudents() {
   try {
-    const q = query(studentCollection, orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(q);
+    const snapshot = await getDocs(studentCollection);
 
     students = snapshot.docs.map(item => ({
       id: item.id,
@@ -117,81 +114,75 @@ async function loadStudents() {
   } catch (error) {
     console.error(error);
     document.getElementById("studentList").textContent =
-      "শিক্ষার্থীর তথ্য লোড করা যায়নি। Firebase Rules পরীক্ষা করুন।";
+      "শিক্ষার্থীর তথ্য লোড হয়নি: " + error.message;
   }
 }
 
-// ===================================
-// 5. শিক্ষার্থীর তালিকা
-// ===================================
+// শিক্ষার্থী তালিকা
 
 function displayStudents() {
   const list = document.getElementById("studentList");
 
   if (students.length === 0) {
-    list.innerHTML = "<p>এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।</p>";
+    list.innerHTML = "<p>কোনো শিক্ষার্থী পাওয়া যায়নি।</p>";
     return;
   }
 
   list.innerHTML = `
     <h3>শিক্ষার্থীদের তালিকা</h3>
+
     <div style="overflow-x:auto">
-      <table border="1" cellpadding="9" cellspacing="0" width="100%">
-        <thead>
-          <tr>
-            <th>নাম</th>
-            <th>রোল</th>
-            <th>শ্রেণি</th>
-            <th>মোবাইল</th>
-            <th>কাজ</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${students.map(s => `
-            <tr>
-              <td>${safeText(s.name)}</td>
-              <td>${safeText(s.roll)}</td>
-              <td>${safeText(s.studentClass)}</td>
-              <td>${safeText(s.phone || "-")}</td>
-              <td>
-                <button data-edit="${safeText(s.id)}">সম্পাদনা</button>
-                <button data-delete="${safeText(s.id)}">মুছুন</button>
-              </td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
+    <table border="1" cellpadding="9" cellspacing="0" width="100%">
+      <tr>
+        <th>নাম</th>
+        <th>রোল</th>
+        <th>শ্রেণি</th>
+        <th>মোবাইল</th>
+        <th>কাজ</th>
+      </tr>
+
+      ${students.map(s => `
+        <tr>
+          <td>${safeText(s.name)}</td>
+          <td>${safeText(s.roll)}</td>
+          <td>${safeText(s.studentClass)}</td>
+          <td>${safeText(s.phone || "-")}</td>
+          <td>
+            <button data-student-edit="${safeText(s.id)}">সম্পাদনা</button>
+            <button data-student-delete="${safeText(s.id)}">মুছুন</button>
+          </td>
+        </tr>
+      `).join("")}
+    </table>
     </div>
   `;
 }
 
-// ===================================
-// 6. শিক্ষার্থীর তথ্য সম্পাদনা ও মুছুন
-// ===================================
+// শিক্ষার্থী সম্পাদনা ও মুছে ফেলা
 
 document.getElementById("studentList").addEventListener("click", async e => {
 
-  const editId = e.target.dataset.edit;
-  const deleteId = e.target.dataset.delete;
+  const editId = e.target.dataset.studentEdit;
+  const deleteId = e.target.dataset.studentDelete;
 
   if (editId) {
-    const student = students.find(s => s.id === editId);
-    if (!student) return;
+    const s = students.find(item => item.id === editId);
+    if (!s) return;
 
-    const name = prompt("শিক্ষার্থীর নাম:", student.name);
+    const name = prompt("শিক্ষার্থীর নাম:", s.name);
     if (name === null) return;
 
-    const roll = prompt("রোল নম্বর:", student.roll);
+    const roll = prompt("রোল নম্বর:", s.roll);
     if (roll === null) return;
 
-    const studentClass = prompt("শ্রেণি:", student.studentClass);
+    const studentClass = prompt("শ্রেণি:", s.studentClass);
     if (studentClass === null) return;
 
-    const phone = prompt("অভিভাবকের মোবাইল:", student.phone || "");
+    const phone = prompt("মোবাইল:", s.phone || "");
     if (phone === null) return;
 
     if (!name.trim() || !roll.trim() || !studentClass.trim()) {
-      alert("নাম, রোল ও শ্রেণি আবশ্যক।");
+      alert("প্রয়োজনীয় তথ্য পূরণ করুন।");
       return;
     }
 
@@ -207,29 +198,187 @@ document.getElementById("studentList").addEventListener("click", async e => {
       await loadStudents();
 
     } catch (error) {
-      alert("আপডেট হয়নি: " + error.message);
+      alert(error.message);
     }
   }
 
   if (deleteId) {
-    if (!confirm("আপনি কি এই শিক্ষার্থীর তথ্য মুছে ফেলতে চান?")) {
-      return;
-    }
+    if (!confirm("শিক্ষার্থীর তথ্য মুছে ফেলবেন?")) return;
 
     try {
       await deleteDoc(doc(db, "students", deleteId));
-      alert("শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে!");
+      alert("শিক্ষার্থী মুছে ফেলা হয়েছে!");
       await loadStudents();
 
     } catch (error) {
-      alert("মুছে ফেলা যায়নি: " + error.message);
+      alert(error.message);
     }
   }
 });
 
-// ===================================
-// 7. নোটিশ প্রকাশ
-// ===================================
+// =====================================
+// 4. TEACHER MANAGEMENT
+// =====================================
+
+const teacherForm = document.getElementById("teacherForm");
+
+teacherForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("teacherName").value.trim();
+  const subject = document.getElementById("teacherSubject").value.trim();
+  const phone = document.getElementById("teacherPhone").value.trim();
+  const email = document.getElementById("teacherEmail").value.trim();
+
+  if (!name || !subject || !phone) {
+    alert("শিক্ষকের প্রয়োজনীয় তথ্য পূরণ করুন।");
+    return;
+  }
+
+  try {
+    await addDoc(teacherCollection, {
+      name,
+      subject,
+      phone,
+      email,
+      createdAt: serverTimestamp()
+    });
+
+    alert("শিক্ষক সফলভাবে যোগ হয়েছে!");
+    teacherForm.reset();
+
+    await loadTeachers();
+
+  } catch (error) {
+    console.error(error);
+    alert("শিক্ষক যোগ হয়নি: " + error.message);
+  }
+});
+
+// শিক্ষক লোড
+
+async function loadTeachers() {
+  try {
+    const snapshot = await getDocs(teacherCollection);
+
+    teachers = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    displayTeachers();
+
+    document.getElementById("teacherCount").textContent =
+      bnNumber(teachers.length);
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById("teacherList").textContent =
+      "শিক্ষকের তথ্য লোড হয়নি: " + error.message;
+  }
+}
+
+// শিক্ষক তালিকা
+
+function displayTeachers() {
+  const list = document.getElementById("teacherList");
+
+  if (teachers.length === 0) {
+    list.innerHTML = "<p>এখনো কোনো শিক্ষক যোগ করা হয়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = `
+    <h3>শিক্ষকদের তালিকা</h3>
+
+    <div style="overflow-x:auto">
+    <table border="1" cellpadding="9" cellspacing="0" width="100%">
+      <tr>
+        <th>নাম</th>
+        <th>পদবি / বিষয়</th>
+        <th>মোবাইল</th>
+        <th>ইমেইল</th>
+        <th>কাজ</th>
+      </tr>
+
+      ${teachers.map(t => `
+        <tr>
+          <td>${safeText(t.name)}</td>
+          <td>${safeText(t.subject)}</td>
+          <td>${safeText(t.phone)}</td>
+          <td>${safeText(t.email || "-")}</td>
+          <td>
+            <button data-teacher-edit="${safeText(t.id)}">সম্পাদনা</button>
+            <button data-teacher-delete="${safeText(t.id)}">মুছুন</button>
+          </td>
+        </tr>
+      `).join("")}
+    </table>
+    </div>
+  `;
+}
+
+// শিক্ষক সম্পাদনা ও মুছে ফেলা
+
+document.getElementById("teacherList").addEventListener("click", async e => {
+
+  const editId = e.target.dataset.teacherEdit;
+  const deleteId = e.target.dataset.teacherDelete;
+
+  if (editId) {
+    const t = teachers.find(item => item.id === editId);
+    if (!t) return;
+
+    const name = prompt("শিক্ষকের নাম:", t.name);
+    if (name === null) return;
+
+    const subject = prompt("পদবি / বিষয়:", t.subject);
+    if (subject === null) return;
+
+    const phone = prompt("মোবাইল নম্বর:", t.phone);
+    if (phone === null) return;
+
+    const email = prompt("ইমেইল:", t.email || "");
+    if (email === null) return;
+
+    if (!name.trim() || !subject.trim() || !phone.trim()) {
+      alert("প্রয়োজনীয় তথ্য পূরণ করুন।");
+      return;
+    }
+
+    try {
+      await updateDoc(doc(db, "teachers", editId), {
+        name: name.trim(),
+        subject: subject.trim(),
+        phone: phone.trim(),
+        email: email.trim()
+      });
+
+      alert("শিক্ষকের তথ্য আপডেট হয়েছে!");
+      await loadTeachers();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  if (deleteId) {
+    if (!confirm("শিক্ষকের তথ্য মুছে ফেলবেন?")) return;
+
+    try {
+      await deleteDoc(doc(db, "teachers", deleteId));
+      alert("শিক্ষকের তথ্য মুছে ফেলা হয়েছে!");
+      await loadTeachers();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+});
+
+// =====================================
+// 5. NOTICE MANAGEMENT
+// =====================================
 
 const noticeForm = document.getElementById("noticeForm");
 
@@ -240,7 +389,7 @@ noticeForm.addEventListener("submit", async function(e) {
   const text = document.getElementById("noticeText").value.trim();
 
   if (!title || !text) {
-    alert("নোটিশের সব তথ্য লিখুন।");
+    alert("নোটিশের তথ্য পূরণ করুন।");
     return;
   }
 
@@ -251,8 +400,9 @@ noticeForm.addEventListener("submit", async function(e) {
       createdAt: serverTimestamp()
     });
 
-    alert("নোটিশ সফলভাবে প্রকাশ হয়েছে!");
+    alert("নোটিশ প্রকাশ হয়েছে!");
     noticeForm.reset();
+
     await loadNotices();
 
   } catch (error) {
@@ -260,14 +410,11 @@ noticeForm.addEventListener("submit", async function(e) {
   }
 });
 
-// ===================================
-// 8. নোটিশ লোড
-// ===================================
+// নোটিশ লোড
 
 async function loadNotices() {
   try {
-    const q = query(noticeCollection, orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(q);
+    const snapshot = await getDocs(noticeCollection);
 
     notices = snapshot.docs.map(item => ({
       id: item.id,
@@ -282,24 +429,22 @@ async function loadNotices() {
   } catch (error) {
     console.error(error);
     document.getElementById("noticeList").textContent =
-      "নোটিশ লোড করা যায়নি।";
+      "নোটিশ লোড হয়নি: " + error.message;
   }
 }
 
-// ===================================
-// 9. নোটিশ দেখানো ও মুছে ফেলা
-// ===================================
+// নোটিশ দেখানো
 
 function displayNotices() {
   const list = document.getElementById("noticeList");
 
   if (notices.length === 0) {
-    list.innerHTML = "<p>এখনো কোনো নোটিশ প্রকাশ হয়নি।</p>";
+    list.innerHTML = "<p>কোনো নোটিশ নেই।</p>";
     return;
   }
 
   list.innerHTML = notices.map(n => `
-    <div style="background:white;padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:8px">
+    <div style="padding:15px;margin:10px 0;background:white;border:1px solid #ddd;border-radius:8px">
       <h3>${safeText(n.title)}</h3>
       <p>${safeText(n.text)}</p>
       <button data-notice-delete="${safeText(n.id)}">নোটিশ মুছুন</button>
@@ -307,11 +452,14 @@ function displayNotices() {
   `).join("");
 }
 
+// নোটিশ মুছে ফেলা
+
 document.getElementById("noticeList").addEventListener("click", async e => {
+
   const id = e.target.dataset.noticeDelete;
   if (!id) return;
 
-  if (!confirm("আপনি কি এই নোটিশ মুছে ফেলতে চান?")) return;
+  if (!confirm("নোটিশ মুছে ফেলবেন?")) return;
 
   try {
     await deleteDoc(doc(db, "notices", id));
@@ -319,30 +467,31 @@ document.getElementById("noticeList").addEventListener("click", async e => {
     await loadNotices();
 
   } catch (error) {
-    alert("নোটিশ মুছতে সমস্যা হয়েছে: " + error.message);
+    alert(error.message);
   }
 });
 
-// ===================================
-// 10. মোবাইল মেনু
-// ===================================
+// =====================================
+// 6. MOBILE MENU
+// =====================================
 
 window.toggleMenu = function() {
   document.getElementById("sidebar").classList.toggle("active");
 };
 
-// ===================================
-// 11. ড্যাশবোর্ড চালু
-// ===================================
+// =====================================
+// 7. DASHBOARD INITIALIZATION
+// =====================================
 
 async function initializeDashboard() {
+
+  document.getElementById("attendanceCount").textContent = "০";
+
   await Promise.all([
     loadStudents(),
+    loadTeachers(),
     loadNotices()
   ]);
-
-  document.getElementById("teacherCount").textContent = "০";
-  document.getElementById("attendanceCount").textContent = "০";
 }
 
 initializeDashboard();
