@@ -7,6 +7,7 @@
 <title>ইসলামপুর উচ্চ বিদ্যালয় | Management System</title>
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="header">
@@ -38,39 +39,54 @@
 
 <main class="main">
 
+<!-- DASHBOARD -->
+
 <section id="dashboard">
   <h2>স্বাগতম, অ্যাডমিন!</h2>
   <p>ইসলামপুর উচ্চ বিদ্যালয়ের ব্যবস্থাপনা ড্যাশবোর্ড</p>
 
   <div class="cards">
+
     <div class="card">
       <span>👨‍🎓</span>
       <h3 id="studentCount">০</h3>
       <p>মোট শিক্ষার্থী</p>
     </div>
+
     <div class="card">
       <span>👨‍🏫</span>
       <h3 id="teacherCount">০</h3>
       <p>মোট শিক্ষক</p>
     </div>
+
     <div class="card">
       <span>📋</span>
       <h3 id="attendanceCount">০</h3>
       <p>আজকের হাজিরা</p>
     </div>
+
     <div class="card">
       <span>📢</span>
       <h3 id="noticeCount">০</h3>
       <p>মোট নোটিশ</p>
     </div>
+
   </div>
 </section>
 
+<!-- STUDENTS -->
+
 <section id="students" class="panel">
   <h2>👨‍🎓 শিক্ষার্থী ব্যবস্থাপনা</h2>
+
   <form id="studentForm">
-    <input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
-    <input id="studentRoll" placeholder="রোল নম্বর" required>
+
+    <input id="studentName"
+    placeholder="শিক্ষার্থীর নাম" required>
+
+    <input id="studentRoll"
+    placeholder="রোল নম্বর" required>
+
     <select id="studentClass" required>
       <option value="">শ্রেণি নির্বাচন করুন</option>
       <option>৬ষ্ঠ</option>
@@ -79,64 +95,152 @@
       <option>৯ম</option>
       <option>১০ম</option>
     </select>
-    <input id="studentPhone" placeholder="অভিভাবকের মোবাইল নম্বর">
+
+    <input id="studentPhone"
+    placeholder="অভিভাবকের মোবাইল নম্বর">
+
     <button type="submit">শিক্ষার্থী যোগ করুন</button>
+
   </form>
-  <div id="studentList">শিক্ষার্থীর তথ্য এখানে দেখাবে।</div>
+
+  <div id="studentList">
+    শিক্ষার্থীর তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- TEACHERS -->
 
 <section id="teachers" class="panel">
   <h2>👨‍🏫 শিক্ষক ব্যবস্থাপনা</h2>
-  <p>শিক্ষকদের তথ্য ও অ্যাকাউন্ট পরিচালনা করা যাবে।</p>
+
+  <form id="teacherForm">
+
+    <input id="teacherName"
+    placeholder="শিক্ষকের নাম" required>
+
+    <input id="teacherSubject"
+    placeholder="পদবি / বিষয়" required>
+
+    <input id="teacherPhone"
+    placeholder="মোবাইল নম্বর" required>
+
+    <input id="teacherEmail"
+    type="email" placeholder="ইমেইল">
+
+    <button type="submit">শিক্ষক যোগ করুন</button>
+
+  </form>
+
+  <div id="teacherList">
+    শিক্ষকদের তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- ATTENDANCE -->
 
 <section id="attendance" class="panel">
   <h2>📋 হাজিরা ব্যবস্থাপনা</h2>
+
   <p>শিক্ষার্থীদের দৈনিক হাজিরা সংরক্ষণ করা যাবে।</p>
+
+  <div id="attendanceList">
+    হাজিরার তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- FEES -->
 
 <section id="fees" class="panel">
   <h2>💰 বেতন ও ফি ব্যবস্থাপনা</h2>
+
   <p>মাসিক বেতন, ফি আদায় ও ডিজিটাল রসিদ।</p>
+
+  <div id="feeList">
+    বেতনের তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- EXAMS -->
 
 <section id="exams" class="panel">
   <h2>📝 পরীক্ষা ব্যবস্থাপনা</h2>
+
   <p>পরীক্ষা, বিষয় ও নম্বর ব্যবস্থাপনা।</p>
+
+  <div id="examList">
+    পরীক্ষার তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- RESULTS -->
 
 <section id="results" class="panel">
   <h2>📊 পরীক্ষার ফলাফল</h2>
+
   <p>শিক্ষার্থীদের ফলাফল তৈরি ও প্রকাশ।</p>
+
+  <div id="resultList">
+    ফলাফলের তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- NOTICES -->
 
 <section id="notices" class="panel">
   <h2>📢 নোটিশ বোর্ড</h2>
+
   <form id="noticeForm">
-    <input id="noticeTitle" placeholder="নোটিশের শিরোনাম" required>
-    <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত লিখুন" required></textarea>
+
+    <input id="noticeTitle"
+    placeholder="নোটিশের শিরোনাম" required>
+
+    <textarea id="noticeText"
+    placeholder="নোটিশের বিস্তারিত লিখুন"
+    required></textarea>
+
     <button type="submit">নোটিশ প্রকাশ করুন</button>
+
   </form>
+
   <div id="noticeList"></div>
 </section>
 
+<!-- ACCOUNTS -->
+
 <section id="accounts" class="panel">
   <h2>📒 আয়-ব্যয় হিসাব</h2>
+
   <p>প্রতিষ্ঠানের আয় ও ব্যয়ের হিসাব সংরক্ষণ।</p>
+
+  <div id="accountList">
+    আয়-ব্যয়ের তথ্য এখানে দেখাবে।
+  </div>
 </section>
+
+<!-- SETTINGS -->
 
 <section id="settings" class="panel">
   <h2>⚙️ সেটিংস</h2>
+
   <p>প্রতিষ্ঠানের নাম ও সফটওয়্যার সেটিংস।</p>
+
+  <div>
+    <h3>ইসলামপুর উচ্চ বিদ্যালয়</h3>
+    <p>School Management System</p>
+    <p>ডাটাবেজ: Firebase Firestore</p>
+  </div>
 </section>
 
 <footer>
-  <p>© ইসলামপুর উচ্চ বিদ্যালয় | School Management System</p>
+  <p>© ইসলামপুর উচ্চ বিদ্যালয়</p>
+  <p>School Management System</p>
+  <p>পরিচালনায়: মোঃ শাকিল হোসেন</p>
 </footer>
 
 </main>
 </div>
 
 <script type="module" src="script.js"></script>
+
 </body>
 </html>
