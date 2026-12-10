@@ -3,137 +3,128 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ইসলামপুর উচ্চ বিদ্যালয় - ম্যানেজমেন্ট সফটওয়্যার</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#073b78;color:white;padding:20px;text-align:center}
+header h2{margin:0 0 6px}
+.container{display:flex;min-height:calc(100vh - 85px)}
+nav{width:220px;background:#102d50;padding:15px}
+nav a{display:block;color:white;text-decoration:none;padding:12px;border-radius:6px;margin-bottom:5px}
+nav a:hover{background:#245487}
+main{flex:1;padding:20px;min-width:0}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
+button{background:#087b45;color:white;border:0;cursor:pointer}
+button:hover{background:#065f36}
+h3{color:#07518d}
+.stat{display:inline-block;background:#e4f2ff;padding:18px;margin:5px;border-radius:8px}
+section{display:none}
+#loginSection{display:block;max-width:430px;margin:45px auto}
+#dashboardSection{display:none}
+@media(max-width:700px){
+.container{display:block}
+nav{width:100%;display:flex;flex-wrap:wrap}
+nav a{width:50%;font-size:13px}
+main{padding:12px}
+}
+</style>
 </head>
 <body>
 
-<header class="header">
-  <div class="school">
-    <div class="logo">🎓</div>
-    <div>
-      <h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
-      <p>School Management System</p>
-    </div>
-  </div>
-  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+<header>
+<h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+School Management System
 </header>
 
-<div class="layout">
-<aside class="sidebar" id="sidebar">
-  <h3>মূল মেনু</h3>
-  <a href="#dashboard">🏠 ড্যাশবোর্ড</a>
-  <a href="#students">👨‍🎓 শিক্ষার্থী</a>
-  <a href="#teachers">👨‍🏫 শিক্ষক</a>
-  <a href="#attendance">📋 হাজিরা</a>
-  <a href="#fees">💰 বেতন ও ফি</a>
-  <a href="#exams">📝 পরীক্ষা</a>
-  <a href="#results">📊 ফলাফল</a>
-  <a href="#notices">📢 নোটিশ</a>
-  <a href="#accounts">📒 আয়-ব্যয়</a>
-</aside>
+<div class="container">
+<nav>
+<a href="#dashboard">🏠 ড্যাশবোর্ড</a>
+<a href="#students">👨‍🎓 শিক্ষার্থী</a>
+<a href="#teachers">👨‍🏫 শিক্ষক</a>
+<a href="#notices">📢 নোটিশ</a>
+<a href="#" onclick="adminLogout()">🚪 লগআউট</a>
+</nav>
 
-<main class="main">
+<main>
 
-<div id="loginBox" class="panel">
-  <h2>🔐 অ্যাডমিন লগইন</h2>
-  <form id="loginForm">
-    <input type="email" id="adminEmail" placeholder="ইমেইল" required>
-    <input type="password" id="adminPassword" placeholder="পাসওয়ার্ড" required>
-    <button type="submit">লগইন করুন</button>
-  </form>
-  <p id="loginMessage"></p>
+<section id="loginSection">
+<div class="card">
+<h3>🔐 অ্যাডমিন লগইন</h3>
+<input id="email" type="email" placeholder="ইমেইল লিখুন">
+<input id="password" type="password" placeholder="পাসওয়ার্ড লিখুন">
+<button onclick="adminLogin()">লগইন করুন</button>
 </div>
+</section>
 
-<div id="appContent" hidden>
-
-<div class="topbar">
-  <div>
-    <h2>স্বাগতম, অ্যাডমিন!</h2>
-    <p>প্রতিষ্ঠানের ব্যবস্থাপনা ড্যাশবোর্ড</p>
-  </div>
-  <button onclick="adminLogout()">লগআউট</button>
-</div>
+<div id="dashboardSection">
 
 <section id="dashboard">
-  <h2>ড্যাশবোর্ড</h2>
-  <div class="cards">
-    <div class="card"><span>👨‍🎓</span><h3 id="studentCount">০</h3><p>মোট শিক্ষার্থী</p></div>
-    <div class="card"><span>👨‍🏫</span><h3 id="teacherCount">০</h3><p>মোট শিক্ষক</p></div>
-    <div class="card"><span>📋</span><h3 id="attendanceCount">০</h3><p>হাজিরা</p></div>
-    <div class="card"><span>📢</span><h3 id="noticeCount">০</h3><p>মোট নোটিশ</p></div>
-  </div>
+<div class="card">
+<h3>🏠 ড্যাশবোর্ড</h3>
+<div class="stat">শিক্ষার্থী: <b id="studentCount">0</b></div>
+<div class="stat">শিক্ষক: <b id="teacherCount">0</b></div>
+</div>
 </section>
 
-<section id="students" class="panel">
-  <h2>👨‍🎓 শিক্ষার্থী ব্যবস্থাপনা</h2>
-  <form id="studentForm">
-    <input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
-    <input id="studentRoll" placeholder="রোল নম্বর" required>
-    <select id="studentClass" required>
-      <option value="">শ্রেণি নির্বাচন</option>
-      <option>৬ষ্ঠ</option><option>৭ম</option>
-      <option>৮ম</option><option>৯ম</option><option>১০ম</option>
-    </select>
-    <input id="studentPhone" placeholder="অভিভাবকের মোবাইল">
-    <button type="submit">শিক্ষার্থী যোগ করুন</button>
-  </form>
-  <div id="studentList">তথ্য লোড হচ্ছে...</div>
+<section id="students">
+<div class="card">
+<h3>👨‍🎓 শিক্ষার্থী যোগ করুন</h3>
+<input id="studentName" placeholder="শিক্ষার্থীর নাম">
+<input id="studentRoll" placeholder="রোল নম্বর">
+<input id="studentClass" placeholder="শ্রেণি">
+<button onclick="addStudent()">শিক্ষার্থী সংরক্ষণ</button>
+</div>
+<div class="card">
+<h3>শিক্ষার্থীর তালিকা</h3>
+<div id="studentList"></div>
+</div>
 </section>
 
-<section id="teachers" class="panel">
-  <h2>👨‍🏫 শিক্ষক ব্যবস্থাপনা</h2>
-  <form id="teacherForm">
-    <input id="teacherName" placeholder="শিক্ষকের নাম" required>
-    <input id="teacherSubject" placeholder="বিষয়" required>
-    <input id="teacherPhone" placeholder="মোবাইল নম্বর">
-    <button type="submit">শিক্ষক যোগ করুন</button>
-  </form>
-  <div id="teacherList"></div>
+<section id="teachers">
+<div class="card">
+<h3>👨‍🏫 শিক্ষক যোগ করুন</h3>
+<input id="teacherName" placeholder="শিক্ষকের নাম">
+<input id="teacherSubject" placeholder="বিষয়">
+<input id="teacherPhone" placeholder="মোবাইল নম্বর">
+<button onclick="addTeacher()">শিক্ষক সংরক্ষণ</button>
+</div>
+<div class="card">
+<h3>শিক্ষকের তালিকা</h3>
+<div id="teacherList"></div>
+</div>
 </section>
 
-<section id="attendance" class="panel">
-  <h2>📋 হাজিরা ব্যবস্থাপনা</h2>
-  <p>পরবর্তী ধাপে দৈনিক হাজিরা ও রিপোর্ট যুক্ত হবে।</p>
+<section id="notices">
+<div class="card">
+<h3>📢 নতুন নোটিশ</h3>
+<input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
+<textarea id="noticeMessage" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
+<button onclick="addNotice()">নোটিশ প্রকাশ করুন</button>
+</div>
+<div class="card">
+<h3>প্রকাশিত নোটিশ</h3>
+<div id="noticeList"></div>
+</div>
 </section>
-
-<section id="fees" class="panel">
-  <h2>💰 বেতন ও ফি</h2>
-  <p>পরবর্তী ধাপে ফি আদায় ও ডিজিটাল রসিদ যুক্ত হবে।</p>
-</section>
-
-<section id="exams" class="panel">
-  <h2>📝 পরীক্ষা ব্যবস্থাপনা</h2>
-  <p>পরীক্ষার বিষয় ও নম্বর ব্যবস্থাপনা।</p>
-</section>
-
-<section id="results" class="panel">
-  <h2>📊 ফলাফল প্রকাশ</h2>
-  <p>পরবর্তী ধাপে ফলাফল তৈরি ও প্রকাশ যুক্ত হবে।</p>
-</section>
-
-<section id="notices" class="panel">
-  <h2>📢 নোটিশ বোর্ড</h2>
-  <form id="noticeForm">
-    <input id="noticeTitle" placeholder="নোটিশের শিরোনাম" required>
-    <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত" required></textarea>
-    <button type="submit">নোটিশ প্রকাশ করুন</button>
-  </form>
-  <div id="noticeList"></div>
-</section>
-
-<section id="accounts" class="panel">
-  <h2>📒 আয়-ব্যয় হিসাব</h2>
-  <p>পরবর্তী ধাপে হিসাব ব্যবস্থাপনা যুক্ত হবে।</p>
-</section>
-
-<footer>© ইসলামপুর উচ্চ বিদ্যালয় | School Management System</footer>
 
 </div>
 </main>
 </div>
 
 <script type="module" src="script.js"></script>
+<script>
+function showPage(){
+ const id=location.hash.replace("#","");
+ document.querySelectorAll("main section").forEach(s=>s.style.display="none");
+ const target=document.getElementById(id);
+ if(target && target.id!=="loginSection") target.style.display="block";
+}
+window.addEventListener("hashchange",showPage);
+window.addEventListener("load",showPage);
+</script>
+
 </body>
 </html>
