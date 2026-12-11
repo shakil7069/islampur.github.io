@@ -2,129 +2,228 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- লগইন -->
 <section id="loginPage" class="login-box">
-<h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
-<p>School Management System</p>
-<form id="loginForm">
-<input id="email" type="email" placeholder="ইমেইল" required>
-<input id="password" type="password" placeholder="পাসওয়ার্ড" required>
-<button id="loginBtn" type="submit">লগইন</button>
-</form>
-<p id="loginMessage"></p>
+  <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+  <p>School Management System</p>
+
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="ইমেইল" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড" required>
+    <button id="loginBtn" type="submit">লগইন</button>
+  </form>
+
+  <p id="loginMessage"></p>
 </section>
 
+<!-- মূল সফটওয়্যার -->
 <div id="appShell" class="hidden">
-<header>
-<h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
-<span id="userInfo"></span>
-<button id="logoutBtn">লগআউট</button>
-</header>
 
-<nav>
-<button data-page="dashboard">ড্যাশবোর্ড</button>
-<button data-page="students">শিক্ষার্থী</button>
-<button data-page="teachers">শিক্ষক</button>
-<button data-page="attendance">হাজিরা</button>
-<button data-page="attendanceReport">হাজিরা রিপোর্ট</button>
-<button data-page="notices">নোটিশ</button>
-<button data-page="questions">প্রশ্ন তৈরি</button>
-<button data-page="questionReview">প্রশ্ন যাচাই</button>
-</nav>
+  <header>
+    <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+    <span id="userInfo"></span>
+    <button id="logoutBtn" type="button">লগআউট</button>
+  </header>
 
-<main>
-<section id="dashboard" class="page">
-<h2>ড্যাশবোর্ড</h2>
-<p>স্বাগতম ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যারে।</p>
-<div class="stats">
-<div class="stat">শিক্ষার্থী<h2 id="studentCount">0</h2></div>
-<div class="stat">শিক্ষক<h2 id="teacherCount">0</h2></div>
-<div class="stat">নোটিশ<h2 id="noticeCount">0</h2></div>
-<div class="stat">প্রশ্নপত্র<h2 id="paperCount">0</h2></div>
-</div>
-</section>
+  <!-- মেনু -->
+  <nav>
+    <button type="button" data-page="dashboard">ড্যাশবোর্ড</button>
+    <button type="button" data-page="students">শিক্ষার্থী</button>
+    <button type="button" data-page="teachers">শিক্ষক</button>
+    <button type="button" data-page="attendance">হাজিরা</button>
+    <button type="button" data-page="attendanceReport">হাজিরা রিপোর্ট</button>
+    <button type="button" data-page="notices">নোটিশ</button>
+    <button type="button" data-page="questions">প্রশ্ন তৈরি</button>
+    <button type="button" data-page="questionReview">প্রশ্ন যাচাই</button>
 
-<section id="students" class="page hidden">
-<h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
-<input id="studentName" placeholder="শিক্ষার্থীর নাম">
-<input id="studentRoll" placeholder="রোল">
-<input id="studentClass" placeholder="শ্রেণি">
-<button id="addStudent">শিক্ষার্থী যোগ করুন</button>
-<div id="studentList"></div>
-</section>
+    <!-- নতুন A4 প্রশ্নপত্র সম্পাদক -->
+    <button type="button"
+      onclick="window.location.href='question-paper.html'">
+      A4 প্রশ্নপত্র তৈরি / প্রিন্ট
+    </button>
+  </nav>
 
-<section id="teachers" class="page hidden">
-<h2>শিক্ষক ব্যবস্থাপনা</h2>
-<input id="teacherName" placeholder="শিক্ষকের নাম">
-<input id="teacherSubject" placeholder="বিষয়">
-<input id="teacherEmail" type="email" placeholder="ইমেইল">
-<button id="addTeacher">শিক্ষক যোগ করুন</button>
-<div id="teacherList"></div>
-</section>
+  <main>
 
-<section id="attendance" class="page hidden">
-<h2>দৈনিক হাজিরা</h2>
-<input id="attendanceDate" type="date">
-<input id="attendanceClass" placeholder="শ্রেণি">
-<input id="attendanceRoll" placeholder="রোল">
-<select id="attendanceStatus">
-<option value="উপস্থিত">উপস্থিত</option>
-<option value="অনুপস্থিত">অনুপস্থিত</option>
-</select>
-<button id="saveAttendance">হাজিরা সংরক্ষণ</button>
-<div id="attendanceList"></div>
-</section>
+    <!-- ড্যাশবোর্ড -->
+    <section id="dashboard" class="page">
+      <h2>ড্যাশবোর্ড</h2>
+      <p>স্বাগতম ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যারে।</p>
 
-<section id="attendanceReport" class="page hidden">
-<h2>হাজিরা রিপোর্ট</h2>
-<input id="reportMonth" type="month">
-<button id="showReport">রিপোর্ট দেখুন</button>
-<button id="printReport">PDF / প্রিন্ট</button>
-<div id="reportResult"></div>
-</section>
+      <div class="stats">
+        <div class="stat">
+          শিক্ষার্থী
+          <h2 id="studentCount">0</h2>
+        </div>
 
-<section id="notices" class="page hidden">
-<h2>নোটিশ</h2>
-<input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
-<textarea id="noticeText" placeholder="নোটিশ লিখুন"></textarea>
-<button id="publishNotice">নোটিশ প্রকাশ</button>
-<div id="noticeList"></div>
-</section>
+        <div class="stat">
+          শিক্ষক
+          <h2 id="teacherCount">0</h2>
+        </div>
 
-<section id="questions" class="page hidden">
-<h2>প্রশ্নপত্র তৈরি</h2>
-<input id="examName" placeholder="পরীক্ষার নাম">
-<input id="questionClass" placeholder="শ্রেণি">
-<input id="questionSubject" placeholder="বিষয়">
-<input id="examTime" placeholder="সময়">
-<input id="fullMarks" type="number" placeholder="পূর্ণমান">
-<select id="questionType">
-<option value="সৃজনশীল">সৃজনশীল</option>
-<option value="সংক্ষিপ্ত">সংক্ষিপ্ত</option>
-<option value="বহুনির্বাচনী">বহুনির্বাচনী</option>
-</select>
-<textarea id="questionText" placeholder="প্রশ্ন লিখুন"></textarea>
-<input id="questionMarks" type="number" placeholder="প্রশ্নের নম্বর">
-<button id="addQuestion">প্রশ্ন যোগ করুন</button>
-<div id="questionDraftList"></div>
-<button id="submitQuestionPaper">প্রশ্নপত্র জমা দিন</button>
-<h3>আমার প্রশ্নপত্র</h3>
-<div id="myQuestionPapers"></div>
-</section>
+        <div class="stat">
+          নোটিশ
+          <h2 id="noticeCount">0</h2>
+        </div>
 
-<section id="questionReview" class="page hidden">
-<h2>প্রশ্নপত্র যাচাই</h2>
-<div id="pendingQuestionPapers"></div>
-</section>
-</main>
+        <div class="stat">
+          প্রশ্নপত্র
+          <h2 id="paperCount">0</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- শিক্ষার্থী -->
+    <section id="students" class="page hidden">
+      <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+
+      <input id="studentName" placeholder="শিক্ষার্থীর নাম">
+      <input id="studentRoll" placeholder="রোল">
+      <input id="studentClass" placeholder="শ্রেণি">
+
+      <button id="addStudent" type="button">
+        শিক্ষার্থী যোগ করুন
+      </button>
+
+      <div id="studentList"></div>
+    </section>
+
+    <!-- শিক্ষক -->
+    <section id="teachers" class="page hidden">
+      <h2>শিক্ষক ব্যবস্থাপনা</h2>
+
+      <input id="teacherName" placeholder="শিক্ষকের নাম">
+      <input id="teacherSubject" placeholder="বিষয়">
+      <input id="teacherEmail" type="email" placeholder="ইমেইল">
+
+      <button id="addTeacher" type="button">
+        শিক্ষক যোগ করুন
+      </button>
+
+      <div id="teacherList"></div>
+    </section>
+
+    <!-- দৈনিক হাজিরা -->
+    <section id="attendance" class="page hidden">
+      <h2>দৈনিক হাজিরা</h2>
+
+      <input id="attendanceDate" type="date">
+      <input id="attendanceClass" placeholder="শ্রেণি">
+      <input id="attendanceRoll" placeholder="রোল">
+
+      <select id="attendanceStatus">
+        <option value="উপস্থিত">উপস্থিত</option>
+        <option value="অনুপস্থিত">অনুপস্থিত</option>
+      </select>
+
+      <button id="saveAttendance" type="button">
+        হাজিরা সংরক্ষণ
+      </button>
+
+      <div id="attendanceList"></div>
+    </section>
+
+    <!-- হাজিরা রিপোর্ট -->
+    <section id="attendanceReport" class="page hidden">
+      <h2>হাজিরা রিপোর্ট</h2>
+
+      <input id="reportMonth" type="month">
+
+      <button id="showReport" type="button">
+        রিপোর্ট দেখুন
+      </button>
+
+      <button id="printReport" type="button">
+        PDF / প্রিন্ট
+      </button>
+
+      <div id="reportResult"></div>
+    </section>
+
+    <!-- নোটিশ -->
+    <section id="notices" class="page hidden">
+      <h2>নোটিশ</h2>
+
+      <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
+
+      <textarea id="noticeText"
+        placeholder="নোটিশ লিখুন"></textarea>
+
+      <button id="publishNotice" type="button">
+        নোটিশ প্রকাশ
+      </button>
+
+      <div id="noticeList"></div>
+    </section>
+
+    <!-- সাধারণ প্রশ্ন তৈরি -->
+    <section id="questions" class="page hidden">
+      <h2>প্রশ্ন তৈরি</h2>
+
+      <input id="examName" placeholder="পরীক্ষার নাম">
+      <input id="questionClass" placeholder="শ্রেণি">
+      <input id="questionSubject" placeholder="বিষয়">
+      <input id="examTime" placeholder="সময়">
+
+      <input id="fullMarks" type="number"
+        placeholder="পূর্ণমান">
+
+      <select id="questionType">
+        <option value="সৃজনশীল">সৃজনশীল</option>
+        <option value="সংক্ষিপ্ত">সংক্ষিপ্ত</option>
+        <option value="বহুনির্বাচনী">বহুনির্বাচনী</option>
+      </select>
+
+      <textarea id="questionText"
+        placeholder="প্রশ্ন লিখুন"></textarea>
+
+      <input id="questionMarks" type="number"
+        placeholder="প্রশ্নের নম্বর">
+
+      <button id="addQuestion" type="button">
+        প্রশ্ন যোগ করুন
+      </button>
+
+      <div id="questionDraftList"></div>
+
+      <button id="submitQuestionPaper" type="button">
+        প্রশ্নপত্র জমা দিন
+      </button>
+
+      <h3>আমার প্রশ্নপত্র</h3>
+      <div id="myQuestionPapers"></div>
+
+      <hr>
+
+      <h3>A4 ফরম্যাটে প্রশ্নপত্র তৈরি</h3>
+      <p>
+        ছবি বা ডায়াগ্রামসহ প্রশ্নপত্র তৈরি, সম্পাদনা এবং
+        A4 কাগজে প্রিন্ট করতে নিচের বাটনে ক্লিক করুন।
+      </p>
+
+      <button type="button"
+        onclick="window.location.href='question-paper.html'">
+        A4 প্রশ্নপত্র সম্পাদক খুলুন
+      </button>
+    </section>
+
+    <!-- প্রশ্নপত্র যাচাই -->
+    <section id="questionReview" class="page hidden">
+      <h2>প্রশ্নপত্র যাচাই</h2>
+      <div id="pendingQuestionPapers"></div>
+    </section>
+
+  </main>
 </div>
 
 <script type="module" src="script.js"></script>
+
 </body>
 </html>
