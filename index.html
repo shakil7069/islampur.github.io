@@ -6,9 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</title>
 <link rel="stylesheet" href="style.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+[hidden] { display:none !important; }
+</style>
 </head>
+
 <body>
 
+<!-- LOGIN -->
 <div id="loginPage" class="login-page">
   <div class="login-box">
     <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
@@ -20,7 +30,8 @@
   </div>
 </div>
 
-<div id="app" class="app" style="display:none">
+<!-- MAIN APP -->
+<div id="app" class="app" hidden>
 
 <header>
   <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
@@ -29,6 +40,7 @@
 </header>
 
 <div class="layout">
+
 <aside>
   <button data-page="dashboard">🏠 ড্যাশবোর্ড</button>
   <button data-page="students">👨‍🎓 শিক্ষার্থী</button>
@@ -40,6 +52,7 @@
 
 <main>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="page">
   <h2>ড্যাশবোর্ড</h2>
   <div class="stats">
@@ -51,8 +64,10 @@
   <p>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার</p>
 </section>
 
+<!-- STUDENTS -->
 <section id="students" class="page" hidden>
   <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+
   <div class="form-box">
     <input id="studentId" placeholder="শিক্ষার্থী আইডি">
     <input id="studentName" placeholder="শিক্ষার্থীর নাম">
@@ -62,13 +77,19 @@
     <button id="saveStudent">শিক্ষার্থী সংরক্ষণ</button>
     <button id="cancelStudentEdit" hidden>বাতিল</button>
   </div>
+
   <input id="studentSearch" placeholder="শিক্ষার্থী খুঁজুন...">
+
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>আইডি</th><th>নাম</th><th>শ্রেণি</th>
-          <th>রোল</th><th>মোবাইল</th><th>কাজ</th>
+          <th>আইডি</th>
+          <th>নাম</th>
+          <th>শ্রেণি</th>
+          <th>রোল</th>
+          <th>মোবাইল</th>
+          <th>কাজ</th>
         </tr>
       </thead>
       <tbody id="studentList"></tbody>
@@ -76,8 +97,10 @@
   </div>
 </section>
 
+<!-- TEACHERS -->
 <section id="teachers" class="page" hidden>
   <h2>শিক্ষক ব্যবস্থাপনা</h2>
+
   <div class="form-box">
     <input id="teacherId" placeholder="শিক্ষক আইডি">
     <input id="teacherName" placeholder="শিক্ষকের নাম">
@@ -86,13 +109,18 @@
     <button id="saveTeacher">শিক্ষক সংরক্ষণ</button>
     <button id="cancelTeacherEdit" hidden>বাতিল</button>
   </div>
+
   <input id="teacherSearch" placeholder="শিক্ষক খুঁজুন...">
+
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>আইডি</th><th>নাম</th><th>বিষয়</th>
-          <th>মোবাইল</th><th>কাজ</th>
+          <th>আইডি</th>
+          <th>নাম</th>
+          <th>বিষয়</th>
+          <th>মোবাইল</th>
+          <th>কাজ</th>
         </tr>
       </thead>
       <tbody id="teacherList"></tbody>
@@ -100,8 +128,10 @@
   </div>
 </section>
 
+<!-- DAILY ATTENDANCE -->
 <section id="attendance" class="page" hidden>
   <h2>দৈনিক হাজিরা</h2>
+
   <div class="form-box">
     <label>তারিখ</label>
     <input id="attendanceDate" type="date">
@@ -121,14 +151,20 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>নাম</th><th>রোল</th><th>উপস্থিতি</th></tr>
+        <tr>
+          <th>নাম</th>
+          <th>রোল</th>
+          <th>উপস্থিতি</th>
+        </tr>
       </thead>
       <tbody id="attendanceList"></tbody>
     </table>
   </div>
+
   <button id="saveAttendance">হাজিরা সংরক্ষণ</button>
 </section>
 
+<!-- ATTENDANCE REPORT -->
 <section id="attendanceReport" class="page" hidden>
   <h2>📊 হাজিরা রিপোর্ট</h2>
 
@@ -146,32 +182,50 @@
     </select>
 
     <button id="searchAttendanceReport">রিপোর্ট দেখুন</button>
-    <button id="printAttendanceReport">রিপোর্ট প্রিন্ট করুন</button>
+    <button id="printAttendanceReport">🖨️ প্রিন্ট</button>
+    <button id="downloadPDF">📄 PDF ডাউনলোড</button>
+    <button id="downloadExcel">📊 Excel ডাউনলোড</button>
   </div>
 
   <div class="stats">
-    <div class="stat">মোট শিক্ষার্থী<h2 id="reportTotal">0</h2></div>
-    <div class="stat">উপস্থিত<h2 id="reportPresent">0</h2></div>
-    <div class="stat">অনুপস্থিত<h2 id="reportAbsent">0</h2></div>
+    <div class="stat">
+      মোট শিক্ষার্থী
+      <h2 id="reportTotal">0</h2>
+    </div>
+    <div class="stat">
+      উপস্থিত
+      <h2 id="reportPresent">0</h2>
+    </div>
+    <div class="stat">
+      অনুপস্থিত
+      <h2 id="reportAbsent">0</h2>
+    </div>
   </div>
 
   <div class="table-wrap">
-    <table>
+    <table id="attendanceReportTable">
       <thead>
-        <tr><th>নাম</th><th>রোল</th><th>অবস্থা</th></tr>
+        <tr>
+          <th>নাম</th>
+          <th>রোল</th>
+          <th>অবস্থা</th>
+        </tr>
       </thead>
       <tbody id="attendanceReportList"></tbody>
     </table>
   </div>
 </section>
 
+<!-- NOTICES -->
 <section id="notices" class="page" hidden>
   <h2>নোটিশ ব্যবস্থাপনা</h2>
+
   <div class="form-box">
     <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
     <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
     <button id="saveNotice">নোটিশ প্রকাশ করুন</button>
   </div>
+
   <div id="noticeList"></div>
 </section>
 
