@@ -1,595 +1,116 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>প্রশ্নপত্র তৈরি - ইসলামপুর উচ্চ বিদ্যালয়</title>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
-
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#eef2f7;
-  font-family:'Noto Sans Bengali',sans-serif;
-  color:#172033;
-}
-header{
-  background:#075c42;
-  color:white;
-  text-align:center;
-  padding:18px;
-}
-header h2{margin:0 0 5px}
-.container{
-  max-width:950px;
-  margin:20px auto;
-  padding:12px;
-}
-.panel{
-  background:white;
-  padding:18px;
-  border-radius:10px;
-  margin-bottom:16px;
-  box-shadow:0 2px 8px #0001;
-}
-input,select{
-  width:100%;
-  padding:11px;
-  margin:6px 0 12px;
-  border:1px solid #ccc;
-  border-radius:6px;
-  font:inherit;
-}
-.grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-button{
-  border:0;
-  padding:10px 15px;
-  border-radius:6px;
-  background:#087b55;
-  color:white;
-  font:inherit;
-  cursor:pointer;
-  margin:4px 2px;
-}
-button.secondary{background:#475569}
-button.danger{background:#c0392b}
-button:disabled{opacity:.5}
-.toolbar{
-  display:flex;
-  flex-wrap:wrap;
-  gap:5px;
-  margin:12px 0;
-}
-#editor{
-  min-height:400px;
-  border:1px solid #bbb;
-  padding:18px;
-  border-radius:5px;
-  background:white;
-  line-height:1.8;
-  outline:none;
-  overflow-wrap:anywhere;
-}
-#editor img{
-  max-width:100%;
-  height:auto;
-  display:block;
-  margin:12px auto;
-  cursor:pointer;
-}
-.paper{
-  background:white;
-  padding:22px;
-  margin-top:15px;
-  border:1px solid #ddd;
-}
-.paper-head{
-  text-align:center;
-  border-bottom:2px solid #222;
-  padding-bottom:12px;
-  margin-bottom:15px;
-}
-.paper-head h2{margin:0 0 5px}
-.paper-info{
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:12px 0;
-  font-weight:600;
-}
-.paper-body{
-  line-height:1.9;
-  overflow-wrap:anywhere;
-}
-.paper-body img{
-  max-width:100%;
-  max-height:350px;
-  object-fit:contain;
-  display:block;
-  margin:10px auto;
-  break-inside:avoid;
-  page-break-inside:avoid;
-}
-.paper-body table{
-  max-width:100%;
-  border-collapse:collapse;
-}
-.paper-body td,.paper-body th{
-  border:1px solid #555;
-  padding:5px;
-}
-.status{font-size:14px;color:#087b55}
-#loginBox{max-width:450px;margin:35px auto}
-@media(max-width:600px){
-  .grid{grid-template-columns:1fr}
-  .paper{padding:12px}
-}
-@page{
-  size:A4;
-  margin:15mm;
-}
-@media print{
-  body{background:white}
-  header,.no-print,#loginBox{display:none!important}
-  .container{max-width:none;margin:0;padding:0}
-  .panel{display:none!important}
-  .paper{
-    display:block!important;
-    border:0;
-    margin:0;
-    padding:0;
-    box-shadow:none;
-  }
-  .paper-head{
-    break-after:avoid;
-    page-break-after:avoid;
-  }
-  .paper-body{
-    font-size:12pt;
-  }
-  .paper-body img{
-    max-width:100%;
-    break-inside:avoid;
-    page-break-inside:avoid;
-  }
-  .paper-body p,.paper-body li{
-    orphans:2;
-    widows:2;
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+<section id="loginPage" class="login-box card">
+  <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+  <p>School Management System</p>
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="ইমেইল" required>
+    <input id="password" type="password" placeholder="পাসওয়ার্ড" required>
+    <button id="loginBtn" type="submit">লগইন</button>
+  </form>
+  <p id="loginMessage" class="message"></p>
+</section>
 
-<header>
-<h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
-<div>প্রশ্নপত্র তৈরি ও ব্যবস্থাপনা</div>
-</header>
+<div id="appShell" class="hidden">
+  <header class="topbar">
+    <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+    <span id="userInfo"></span>
+    <button id="logoutBtn" class="secondary" type="button">লগআউট</button>
+  </header>
 
-<div id="loginBox" class="panel">
-<h3>অ্যাডমিন লগইন</h3>
-<input id="email" type="email" placeholder="ইমেইল">
-<input id="password" type="password" placeholder="পাসওয়ার্ড">
-<button id="loginBtn">লগইন</button>
-<p id="loginMessage"></p>
-</div>
+  <nav class="nav">
+    <button data-page="dashboard">ড্যাশবোর্ড</button>
+    <button data-page="students">শিক্ষার্থী</button>
+    <button data-page="teachers">শিক্ষক</button>
+    <button data-page="attendance">হাজিরা</button>
+    <button data-page="attendanceReport">হাজিরা রিপোর্ট</button>
+    <button data-page="notices">নোটিশ</button>
+    <button data-page="questions">প্রশ্নপত্র</button>
+    <button data-page="questionReview">প্রশ্ন যাচাই</button>
+    <button type="button" onclick="location.href='question-paper.html'">A4 প্রশ্নপত্র সম্পাদক</button>
+  </nav>
 
-<div id="app" class="container" style="display:none">
+  <main class="container">
+    <section id="dashboard" class="page card">
+      <h2>ড্যাশবোর্ড</h2>
+      <p>স্বাগতম ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যারে।</p>
+      <div class="stats">
+        <div class="stat">শিক্ষার্থী<h2 id="studentCount">0</h2></div>
+        <div class="stat">শিক্ষক<h2 id="teacherCount">0</h2></div>
+        <div class="stat">নোটিশ<h2 id="noticeCount">0</h2></div>
+        <div class="stat">প্রশ্নপত্র<h2 id="paperCount">0</h2></div>
+      </div>
+    </section>
 
-<div class="panel no-print">
-  <h3>প্রশ্নপত্রের তথ্য</h3>
+    <section id="students" class="page card hidden">
+      <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+      <input id="studentName" placeholder="শিক্ষার্থীর নাম">
+      <input id="studentRoll" placeholder="রোল">
+      <input id="studentClass" placeholder="শ্রেণি">
+      <button id="addStudent" type="button">শিক্ষার্থী যোগ করুন</button>
+      <div id="studentList" class="list"></div>
+    </section>
 
-  <div class="grid">
-    <div>
-      <label>পরীক্ষার নাম</label>
-      <input id="exam" placeholder="যেমন: বার্ষিক পরীক্ষা ২০২৬">
-    </div>
-    <div>
-      <label>শ্রেণি</label>
-      <select id="className">
-        <option value="">শ্রেণি নির্বাচন</option>
-        <option>ষষ্ঠ</option>
-        <option>সপ্তম</option>
-        <option>অষ্টম</option>
-        <option>নবম</option>
-        <option>দশম</option>
+    <section id="teachers" class="page card hidden">
+      <h2>শিক্ষক ব্যবস্থাপনা</h2>
+      <input id="teacherName" placeholder="শিক্ষকের নাম">
+      <input id="teacherSubject" placeholder="বিষয়">
+      <input id="teacherEmail" type="email" placeholder="ইমেইল">
+      <button id="addTeacher" type="button">শিক্ষক যোগ করুন</button>
+      <div id="teacherList" class="list"></div>
+    </section>
+
+    <section id="attendance" class="page card hidden">
+      <h2>দৈনিক হাজিরা</h2>
+      <input id="attendanceDate" type="date">
+      <input id="attendanceClass" placeholder="শ্রেণি">
+      <input id="attendanceRoll" placeholder="রোল">
+      <select id="attendanceStatus">
+        <option value="উপস্থিত">উপস্থিত</option>
+        <option value="অনুপস্থিত">অনুপস্থিত</option>
       </select>
-    </div>
-    <div>
-      <label>বিষয়</label>
-      <input id="subject" placeholder="বিষয়ের নাম">
-    </div>
-    <div>
-      <label>সময়</label>
-      <input id="duration" placeholder="২ ঘণ্টা">
-    </div>
-    <div>
-      <label>পূর্ণমান</label>
-      <input id="marks" type="number" placeholder="১০০">
-    </div>
-    <div>
-      <label>তারিখ (ঐচ্ছিক)</label>
-      <input id="examDate" type="date">
-    </div>
-  </div>
+      <button id="saveAttendance" type="button">হাজিরা সংরক্ষণ</button>
+      <div id="attendanceList" class="list"></div>
+    </section>
+
+    <section id="attendanceReport" class="page card hidden">
+      <h2>হাজিরা রিপোর্ট</h2>
+      <input id="reportMonth" type="month">
+      <button id="showReport" type="button">রিপোর্ট দেখুন</button>
+      <button id="printReport" class="secondary" type="button">PDF / প্রিন্ট</button>
+      <div id="reportResult"></div>
+    </section>
+
+    <section id="notices" class="page card hidden">
+      <h2>নোটিশ</h2>
+      <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
+      <textarea id="noticeText" placeholder="নোটিশ লিখুন"></textarea>
+      <button id="publishNotice" type="button">নোটিশ প্রকাশ</button>
+      <div id="noticeList" class="list"></div>
+    </section>
+
+    <section id="questions" class="page card hidden">
+      <h2>প্রশ্নপত্র তৈরি</h2>
+      <p>বিস্তারিত প্রশ্ন সাজানো, ছবি, উদ্দীপক, MCQ এবং A4 প্রিন্টের জন্য সম্পাদক খুলুন।</p>
+      <button type="button" onclick="location.href='question-paper.html'">A4 প্রশ্নপত্র সম্পাদক খুলুন</button>
+      <h3>আমার জমা দেওয়া প্রশ্নপত্র</h3>
+      <div id="myQuestionPapers" class="list"></div>
+    </section>
+
+    <section id="questionReview" class="page card hidden">
+      <h2>প্রশ্নপত্র যাচাই</h2>
+      <div id="pendingQuestionPapers" class="list"></div>
+    </section>
+  </main>
 </div>
 
-<div class="panel no-print">
-<h3>প্রশ্ন লিখুন</h3>
-
-<div class="toolbar">
-<button onclick="formatText('bold')">Bold</button>
-<button onclick="formatText('italic')">Italic</button>
-<button onclick="formatText('underline')">Underline</button>
-<button onclick="formatText('justifyLeft')">বামে</button>
-<button onclick="formatText('justifyCenter')">মাঝে</button>
-<button onclick="formatText('justifyRight')">ডানে</button>
-<button onclick="insertQuestion()">নতুন প্রশ্ন</button>
-<button onclick="document.getElementById('imageInput').click()">ছবি / চিত্র যোগ করুন</button>
-<input type="file" id="imageInput" accept="image/*" hidden>
-</div>
-
-<div id="editor" contenteditable="true">
-<p>এখানে প্রশ্ন লেখা শুরু করুন...</p>
-<p><b>১।</b> ................................................................</p>
-</div>
-
-<p class="status" id="uploadStatus"></p>
-
-<div class="toolbar">
-<button id="saveBtn">প্রশ্নপত্র সংরক্ষণ</button>
-<button class="secondary" onclick="previewPaper()">প্রিভিউ দেখুন</button>
-<button class="secondary" onclick="newPaper()">নতুন প্রশ্নপত্র</button>
-</div>
-</div>
-
-<div class="panel no-print">
-<h3>সংরক্ষিত প্রশ্নপত্র</h3>
-<select id="savedPapers">
-<option value="">প্রশ্নপত্র নির্বাচন করুন</option>
-</select>
-<button id="loadBtn">খুলুন / সম্পাদনা</button>
-<button id="deleteBtn" class="danger">মুছে ফেলুন</button>
-</div>
-
-<div class="panel no-print">
-<button onclick="downloadPDF()">PDF / A4 প্রিন্ট</button>
-</div>
-
-<div class="paper" id="paper">
-<div class="paper-head">
-<h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
-<div>প্রশ্নপত্র</div>
-<h3 id="pExam">পরীক্ষার নাম</h3>
-</div>
-
-<div class="paper-info">
-<span>শ্রেণি: <b id="pClass">---</b></span>
-<span>বিষয়: <b id="pSubject">---</b></span>
-</div>
-
-<div class="paper-info">
-<span>সময়: <b id="pDuration">---</b></span>
-<span>পূর্ণমান: <b id="pMarks">---</b></span>
-</div>
-
-<div class="paper-info">
-<span>তারিখ: <b id="pDate">---</b></span>
-</div>
-
-<hr>
-
-<div id="paperContent" class="paper-body">
-প্রশ্নের লেখা এখানে দেখা যাবে।
-</div>
-
-</div>
-</div>
-
-<script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
- getAuth,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-import {
- getFirestore,
- collection,
- addDoc,
- getDocs,
- doc,
- getDoc,
- updateDoc,
- deleteDoc,
- serverTimestamp,
- query,
- orderBy
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-import {
- getStorage,
- ref,
- uploadBytes,
- getDownloadURL,
- deleteObject
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
-
-const firebaseConfig = {
- apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
- authDomain: "islampur-school-management.firebaseapp.com",
- projectId: "islampur-school-management",
- storageBucket: "islampur-school-management.firebasestorage.app",
- messagingSenderId: "333169724117",
- appId: "1:333169724117:web:38de197622db607040f05c"
-};
-
-const appFirebase = initializeApp(firebaseConfig);
-const auth = getAuth(appFirebase);
-const db = getFirestore(appFirebase);
-const storage = getStorage(appFirebase);
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let currentPaperId = null;
-
-const paperCollection = collection(db,"questionPapers");
-
-$("loginBtn").addEventListener("click",async()=>{
- try{
-  $("loginMessage").textContent="লগইন হচ্ছে...";
-  await signInWithEmailAndPassword(
-   auth,
-   $("email").value.trim(),
-   $("password").value
-  );
- }catch(error){
-  $("loginMessage").textContent="লগইন সমস্যা: "+error.message;
- }
-});
-
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
- $("loginBox").style.display=user?"none":"block";
- $("app").style.display=user?"block":"none";
- if(user) await loadPaperList();
-});
-
-window.formatText = function(command){
- $("editor").focus();
- document.execCommand(command,false,null);
-};
-
-window.insertQuestion = function(){
- $("editor").focus();
- document.execCommand(
-  "insertHTML",false,
-  '<p><b>নতুন প্রশ্ন।</b> ........................................</p>'
- );
-};
-
-$("imageInput").addEventListener("change",async event=>{
- const file=event.target.files[0];
- if(!file)return;
-
- if(!file.type.startsWith("image/")){
-  alert("শুধু ছবি আপলোড করুন");
-  return;
- }
-
- if(file.size>5*1024*1024){
-  alert("ছবির সাইজ ৫ MB-এর মধ্যে রাখুন");
-  return;
- }
-
- try{
-  $("uploadStatus").textContent="ছবি আপলোড হচ্ছে...";
-
-  const imagePath =
-   "question-images/"+currentUser.uid+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-
-  const imageRef=ref(storage,imagePath);
-
-  await uploadBytes(imageRef,file,{
-   contentType:file.type
-  });
-
-  const imageUrl=await getDownloadURL(imageRef);
-
-  const img=document.createElement("img");
-  img.src=imageUrl;
-  img.alt="প্রশ্নের চিত্র";
-  img.style.width="60%";
-  img.dataset.storagePath=imagePath;
-
-  const selection=window.getSelection();
-
-  if(selection && selection.rangeCount &&
-     $("editor").contains(selection.anchorNode)){
-    const range=selection.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(img);
-    range.setStartAfter(img);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }else{
-    $("editor").appendChild(img);
-  }
-
-  $("uploadStatus").textContent="ছবি সফলভাবে যুক্ত হয়েছে।";
-
- }catch(error){
-  $("uploadStatus").textContent="ছবি আপলোড সমস্যা: "+error.message;
- }
- event.target.value="";
-});
-
-function getFormData(){
- return {
-  exam:$("exam").value.trim(),
-  className:$("className").value,
-  subject:$("subject").value.trim(),
-  duration:$("duration").value.trim(),
-  marks:$("marks").value.trim(),
-  examDate:$("examDate").value,
-  content:$("editor").innerHTML
- };
-}
-
-function setFormData(data){
- $("exam").value=data.exam||"";
- $("className").value=data.className||"";
- $("subject").value=data.subject||"";
- $("duration").value=data.duration||"";
- $("marks").value=data.marks||"";
- $("examDate").value=data.examDate||"";
- $("editor").innerHTML=data.content||"";
- previewPaper();
-}
-
-$("saveBtn").addEventListener("click",async()=>{
- if(!currentUser)return;
-
- const data=getFormData();
-
- if(!data.exam || !data.subject || !data.content.trim()){
-  alert("পরীক্ষার নাম, বিষয় ও প্রশ্ন লিখুন।");
-  return;
- }
-
- try{
-  $("saveBtn").disabled=true;
-  $("saveBtn").textContent="সংরক্ষণ হচ্ছে...";
-
-  if(currentPaperId){
-   await updateDoc(doc(db,"questionPapers",currentPaperId),{
-    ...data,
-    updatedAt:serverTimestamp()
-   });
-  }else{
-   const result=await addDoc(paperCollection,{
-    ...data,
-    createdBy:currentUser.uid,
-    createdAt:serverTimestamp(),
-    updatedAt:serverTimestamp()
-   });
-   currentPaperId=result.id;
-  }
-
-  alert("প্রশ্নপত্র সংরক্ষণ হয়েছে।");
-  await loadPaperList();
-
- }catch(error){
-  alert("সংরক্ষণ সমস্যা: "+error.message);
- }finally{
-  $("saveBtn").disabled=false;
-  $("saveBtn").textContent="প্রশ্নপত্র সংরক্ষণ";
- }
-});
-
-async function loadPaperList(){
- try{
-  const q=query(paperCollection,orderBy("updatedAt","desc"));
-  const snapshot=await getDocs(q);
-  const select=$("savedPapers");
-
-  select.innerHTML='<option value="">প্রশ্নপত্র নির্বাচন করুন</option>';
-
-  snapshot.forEach(item=>{
-   const data=item.data();
-   const option=document.createElement("option");
-   option.value=item.id;
-   option.textContent=
-    (data.exam||"পরীক্ষা")+" - "+
-    (data.className||"শ্রেণি")+" - "+
-    (data.subject||"বিষয়");
-   select.appendChild(option);
-  });
- }catch(error){
-  console.error(error);
-  alert("প্রশ্নপত্র লোড সমস্যা: "+error.message);
- }
-}
-
-$("loadBtn").addEventListener("click",async()=>{
- const id=$("savedPapers").value;
- if(!id)return alert("প্রশ্নপত্র নির্বাচন করুন");
-
- try{
-  const snapshot=await getDoc(doc(db,"questionPapers",id));
-  if(!snapshot.exists())return alert("প্রশ্নপত্র পাওয়া যায়নি");
-
-  currentPaperId=id;
-  setFormData(snapshot.data());
-  alert("প্রশ্নপত্র খোলা হয়েছে।");
- }catch(error){
-  alert("লোড সমস্যা: "+error.message);
- }
-});
-
-$("deleteBtn").addEventListener("click",async()=>{
- const id=$("savedPapers").value;
- if(!id)return alert("প্রশ্নপত্র নির্বাচন করুন");
- if(!confirm("আপনি কি প্রশ্নপত্রটি মুছে ফেলতে চান?"))return;
-
- try{
-  await deleteDoc(doc(db,"questionPapers",id));
-  if(currentPaperId===id)newPaper();
-  await loadPaperList();
-  alert("প্রশ্নপত্র মুছে ফেলা হয়েছে।");
- }catch(error){
-  alert("মুছতে সমস্যা: "+error.message);
- }
-});
-
-window.previewPaper=function(){
- const data=getFormData();
-
- $("pExam").textContent=data.exam||"পরীক্ষার নাম";
- $("pClass").textContent=data.className||"---";
- $("pSubject").textContent=data.subject||"---";
- $("pDuration").textContent=data.duration||"---";
- $("pMarks").textContent=data.marks||"---";
- $("pDate").textContent=data.examDate||"---";
-
- $("paperContent").innerHTML=$("editor").innerHTML;
-};
-
-window.downloadPDF=function(){
- previewPaper();
- window.print();
-};
-
-window.newPaper=function(){
- currentPaperId=null;
- setFormData({
-  exam:"",
-  className:"",
-  subject:"",
-  duration:"",
-  marks:"",
-  examDate:"",
-  content:"<p><b>১।</b> ....................................................</p>"
- });
- $("savedPapers").value="";
-};
-
-</script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
-
