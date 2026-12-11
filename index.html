@@ -3,7 +3,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</title>
 
 <style>
@@ -17,32 +17,33 @@ nav a{display:block;color:white;text-decoration:none;padding:12px;border-radius:
 nav a:hover{background:#245487}
 main{flex:1;padding:20px;min-width:0}
 .card{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-input,textarea,button{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
+input,textarea,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;border-radius:6px;font-size:15px}
 button{background:#087b45;color:white;border:0;cursor:pointer}
 button:hover{background:#065f36}
 h3{color:#07518d}
-.stat{display:inline-block;background:#e4f2ff;padding:18px;margin:5px;border-radius:8px;min-width:150px}
-.stat b{font-size:24px;display:block;margin-top:8px}
+.stat{display:inline-block;background:#e4f2ff;padding:18px;margin:5px;border-radius:8px;min-width:145px}
+.stat b{display:block;font-size:25px;margin-top:7px}
 section{display:none}
-#loginSection{display:block;max-width:430px;margin:45px auto}
+#loginSection{display:none;max-width:430px;margin:45px auto}
 #dashboardSection{display:none}
 .table-wrap{width:100%;overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px;margin-top:12px}
 th,td{padding:11px;border:1px solid #dbe3ec;text-align:left}
 th{background:#073b78;color:white}
 tr:nth-child(even){background:#f1f5f9}
-.action{width:auto;padding:7px 11px;margin:2px;font-size:13px}
+.action{width:auto;padding:8px 12px;margin:2px;font-size:13px}
 .edit{background:#2563eb}
 .delete{background:#dc2626}
-.small{color:#64748b;font-size:13px}
-.search{max-width:400px}
+.search{max-width:450px}
+.notice-item{border-bottom:1px solid #ddd;padding:10px}
+.status-select{min-width:120px}
 @media(max-width:700px){
-.container{display:block}
-nav{width:100%;display:flex;flex-wrap:wrap}
-nav a{width:50%;font-size:13px}
-main{padding:12px}
-.card{padding:14px}
-.stat{min-width:125px}
+ .container{display:block}
+ nav{width:100%;display:flex;flex-wrap:wrap}
+ nav a{width:50%;font-size:13px}
+ main{padding:12px}
+ .card{padding:14px}
+ .stat{min-width:120px}
 }
 </style>
 </head>
@@ -56,50 +57,42 @@ School Management System
 
 <div class="container">
 
-<nav>
+<nav id="mainNav" style="display:none">
 <a href="#dashboard">🏠 ড্যাশবোর্ড</a>
 <a href="#students">👨‍🎓 শিক্ষার্থী</a>
 <a href="#teachers">👨‍🏫 শিক্ষক</a>
+<a href="#attendance">📋 উপস্থিতি</a>
 <a href="#notices">📢 নোটিশ</a>
-<a href="#" onclick="adminLogout();return false;">🚪 লগআউট</a>
+<a href="#" onclick="adminLogout();return false">🚪 লগআউট</a>
 </nav>
 
 <main>
 
+<!-- LOGIN -->
 <section id="loginSection">
 <div class="card">
 <h3>🔐 অ্যাডমিন লগইন</h3>
 <input id="email" type="email" placeholder="ইমেইল লিখুন">
 <input id="password" type="password" placeholder="পাসওয়ার্ড লিখুন">
 <button onclick="adminLogin()">লগইন করুন</button>
+<p id="loginMessage"></p>
 </div>
 </section>
 
 <div id="dashboardSection">
 
+<!-- DASHBOARD -->
 <section id="dashboard">
 <div class="card">
 <h3>🏠 ড্যাশবোর্ড</h3>
-
-<div class="stat">
-শিক্ষার্থী
-<b id="studentCount">0</b>
-</div>
-
-<div class="stat">
-শিক্ষক
-<b id="teacherCount">0</b>
-</div>
-
-<div class="stat">
-নোটিশ
-<b id="noticeCount">0</b>
-</div>
+<div class="stat">মোট শিক্ষার্থী<b id="studentCount">0</b></div>
+<div class="stat">মোট শিক্ষক<b id="teacherCount">0</b></div>
+<div class="stat">মোট নোটিশ<b id="noticeCount">0</b></div>
 </div>
 </section>
 
+<!-- STUDENTS -->
 <section id="students">
-
 <div class="card">
 <h3>👨‍🎓 নতুন শিক্ষার্থী যোগ করুন</h3>
 <input id="studentName" placeholder="শিক্ষার্থীর নাম">
@@ -110,18 +103,13 @@ School Management System
 
 <div class="card">
 <h3>শিক্ষার্থীর তালিকা</h3>
-<input class="search" id="studentSearch" placeholder="নাম, আইডি, রোল বা শ্রেণি দিয়ে খুঁজুন" oninput="searchStudents()">
-
+<input class="search" id="studentSearch" placeholder="নাম, আইডি, রোল বা শ্রেণি খুঁজুন" oninput="searchStudents()">
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>ক্রম</th>
-<th>শিক্ষার্থীর নাম</th>
-<th>আইডি</th>
-<th>শ্রেণি</th>
-<th>রোল</th>
-<th>অ্যাকশন</th>
+<th>ক্রম</th><th>নাম</th><th>আইডি</th>
+<th>শ্রেণি</th><th>রোল</th><th>অ্যাকশন</th>
 </tr>
 </thead>
 <tbody id="studentList">
@@ -132,8 +120,8 @@ School Management System
 </div>
 </section>
 
+<!-- TEACHERS -->
 <section id="teachers">
-
 <div class="card">
 <h3>👨‍🏫 নতুন শিক্ষক যোগ করুন</h3>
 <input id="teacherName" placeholder="শিক্ষকের নাম">
@@ -144,18 +132,13 @@ School Management System
 
 <div class="card">
 <h3>শিক্ষকের তালিকা</h3>
-<input class="search" id="teacherSearch" placeholder="নাম, আইডি, বিষয় বা মোবাইল দিয়ে খুঁজুন" oninput="searchTeachers()">
-
+<input class="search" id="teacherSearch" placeholder="নাম, আইডি, বিষয় বা মোবাইল খুঁজুন" oninput="searchTeachers()">
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>ক্রম</th>
-<th>শিক্ষকের নাম</th>
-<th>শিক্ষক আইডি</th>
-<th>বিষয়</th>
-<th>মোবাইল</th>
-<th>অ্যাকশন</th>
+<th>ক্রম</th><th>নাম</th><th>শিক্ষক আইডি</th>
+<th>বিষয়</th><th>মোবাইল</th><th>অ্যাকশন</th>
 </tr>
 </thead>
 <tbody id="teacherList">
@@ -166,8 +149,39 @@ School Management System
 </div>
 </section>
 
-<section id="notices">
+<!-- ATTENDANCE -->
+<section id="attendance">
+<div class="card">
+<h3>📋 দৈনিক শিক্ষার্থী উপস্থিতি</h3>
 
+<label>তারিখ নির্বাচন করুন</label>
+<input type="date" id="attendanceDate">
+
+<label>শ্রেণি নির্বাচন করুন</label>
+<select id="attendanceClass">
+<option value="">শ্রেণি নির্বাচন করুন</option>
+<option value="ষষ্ঠ">ষষ্ঠ</option>
+<option value="সপ্তম">সপ্তম</option>
+<option value="অষ্টম">অষ্টম</option>
+<option value="নবম">নবম</option>
+<option value="দশম">দশম</option>
+</select>
+
+<button onclick="loadAttendanceStudents()">শিক্ষার্থী দেখুন</button>
+<div id="attendanceList"></div>
+<button onclick="saveAttendance()">উপস্থিতি সংরক্ষণ করুন</button>
+</div>
+
+<div class="card">
+<h3>📊 তারিখ অনুযায়ী উপস্থিতির রিপোর্ট</h3>
+<input type="date" id="reportDate">
+<button onclick="loadAttendanceReport()">রিপোর্ট দেখুন</button>
+<div id="attendanceReport"></div>
+</div>
+</section>
+
+<!-- NOTICES -->
+<section id="notices">
 <div class="card">
 <h3>📢 নতুন নোটিশ</h3>
 <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
@@ -179,29 +193,30 @@ School Management System
 <h3>প্রকাশিত নোটিশ</h3>
 <div id="noticeList"></div>
 </div>
-
 </section>
-</div>
 
+</div>
 </main>
 </div>
 
 <script>
-function showPage(){
- const id=location.hash.replace("#","") || "dashboard";
+window.showPage=function(){
+ const userReady=document.getElementById("dashboardSection").style.display==="block";
+ if(!userReady)return;
+
+ let id=location.hash.replace("#","") || "dashboard";
+ const allowed=["dashboard","students","teachers","attendance","notices"];
+
+ if(!allowed.includes(id))id="dashboard";
 
  document.querySelectorAll("#dashboardSection > section").forEach(s=>{
    s.style.display="none";
  });
 
- const target=document.getElementById(id);
+ document.getElementById(id).style.display="block";
+};
 
- if(target && target.parentElement.id==="dashboardSection"){
-   target.style.display="block";
- }
-}
-window.addEventListener("hashchange",showPage);
-window.addEventListener("load",showPage);
+window.addEventListener("hashchange",window.showPage);
 </script>
 
 <script type="module" src="script.js"></script>
