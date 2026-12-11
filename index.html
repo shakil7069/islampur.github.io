@@ -6,23 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</title>
 <link rel="stylesheet" href="style.css">
-
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
-
-<style>
-[hidden] { display:none !important; }
-</style>
 </head>
-
 <body>
 
 <!-- LOGIN -->
 <div id="loginPage" class="login-page">
   <div class="login-box">
     <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
-    <p>অ্যাডমিন লগইন</p>
+    <p>ম্যানেজমেন্ট সফটওয়্যার লগইন</p>
     <input id="email" type="email" placeholder="ইমেইল">
     <input id="password" type="password" placeholder="পাসওয়ার্ড">
     <button id="loginBtn">লগইন করুন</button>
@@ -36,11 +29,11 @@
 <header>
   <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
   <span>School Management System</span>
+  <span id="userInfo"></span>
   <button id="logoutBtn">লগআউট</button>
 </header>
 
 <div class="layout">
-
 <aside>
   <button data-page="dashboard">🏠 ড্যাশবোর্ড</button>
   <button data-page="students">👨‍🎓 শিক্ষার্থী</button>
@@ -48,6 +41,8 @@
   <button data-page="attendance">📋 হাজিরা</button>
   <button data-page="attendanceReport">📊 হাজিরা রিপোর্ট</button>
   <button data-page="notices">📢 নোটিশ</button>
+  <button data-page="questions">📝 প্রশ্নপত্র তৈরি</button>
+  <button data-page="questionReview">✅ প্রশ্নপত্র যাচাই</button>
 </aside>
 
 <main>
@@ -67,7 +62,6 @@
 <!-- STUDENTS -->
 <section id="students" class="page" hidden>
   <h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
-
   <div class="form-box">
     <input id="studentId" placeholder="শিক্ষার্থী আইডি">
     <input id="studentName" placeholder="শিক্ষার্থীর নাম">
@@ -77,21 +71,13 @@
     <button id="saveStudent">শিক্ষার্থী সংরক্ষণ</button>
     <button id="cancelStudentEdit" hidden>বাতিল</button>
   </div>
-
   <input id="studentSearch" placeholder="শিক্ষার্থী খুঁজুন...">
-
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>আইডি</th>
-          <th>নাম</th>
-          <th>শ্রেণি</th>
-          <th>রোল</th>
-          <th>মোবাইল</th>
-          <th>কাজ</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>আইডি</th><th>নাম</th><th>শ্রেণি</th>
+        <th>রোল</th><th>মোবাইল</th><th>কাজ</th>
+      </tr></thead>
       <tbody id="studentList"></tbody>
     </table>
   </div>
@@ -100,7 +86,6 @@
 <!-- TEACHERS -->
 <section id="teachers" class="page" hidden>
   <h2>শিক্ষক ব্যবস্থাপনা</h2>
-
   <div class="form-box">
     <input id="teacherId" placeholder="শিক্ষক আইডি">
     <input id="teacherName" placeholder="শিক্ষকের নাম">
@@ -109,33 +94,24 @@
     <button id="saveTeacher">শিক্ষক সংরক্ষণ</button>
     <button id="cancelTeacherEdit" hidden>বাতিল</button>
   </div>
-
   <input id="teacherSearch" placeholder="শিক্ষক খুঁজুন...">
-
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>আইডি</th>
-          <th>নাম</th>
-          <th>বিষয়</th>
-          <th>মোবাইল</th>
-          <th>কাজ</th>
-        </tr>
-      </thead>
+      <thead><tr>
+        <th>আইডি</th><th>নাম</th><th>বিষয়</th>
+        <th>মোবাইল</th><th>কাজ</th>
+      </tr></thead>
       <tbody id="teacherList"></tbody>
     </table>
   </div>
 </section>
 
-<!-- DAILY ATTENDANCE -->
+<!-- ATTENDANCE -->
 <section id="attendance" class="page" hidden>
   <h2>দৈনিক হাজিরা</h2>
-
   <div class="form-box">
     <label>তারিখ</label>
     <input id="attendanceDate" type="date">
-
     <label>শ্রেণি</label>
     <select id="attendanceClass">
       <option value="ষষ্ঠ">ষষ্ঠ</option>
@@ -144,35 +120,24 @@
       <option value="নবম">নবম</option>
       <option value="দশম">দশম</option>
     </select>
-
     <button id="loadAttendance">শিক্ষার্থী দেখুন</button>
   </div>
-
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>নাম</th>
-          <th>রোল</th>
-          <th>উপস্থিতি</th>
-        </tr>
-      </thead>
+      <thead><tr><th>নাম</th><th>রোল</th><th>উপস্থিতি</th></tr></thead>
       <tbody id="attendanceList"></tbody>
     </table>
   </div>
-
   <button id="saveAttendance">হাজিরা সংরক্ষণ</button>
 </section>
 
 <!-- ATTENDANCE REPORT -->
 <section id="attendanceReport" class="page" hidden>
   <h2>📊 হাজিরা রিপোর্ট</h2>
-
   <div class="form-box">
-    <label>তারিখ নির্বাচন</label>
+    <label>তারিখ</label>
     <input type="date" id="reportDate">
-
-    <label>শ্রেণি নির্বাচন</label>
+    <label>শ্রেণি</label>
     <select id="reportClass">
       <option value="ষষ্ঠ">ষষ্ঠ</option>
       <option value="সপ্তম">সপ্তম</option>
@@ -180,37 +145,19 @@
       <option value="নবম">নবম</option>
       <option value="দশম">দশম</option>
     </select>
-
     <button id="searchAttendanceReport">রিপোর্ট দেখুন</button>
     <button id="printAttendanceReport">🖨️ প্রিন্ট</button>
-    <button id="downloadPDF">📄 PDF ডাউনলোড</button>
-    <button id="downloadExcel">📊 Excel ডাউনলোড</button>
+    <button id="downloadPDF">📄 PDF</button>
+    <button id="downloadExcel">📊 Excel</button>
   </div>
-
   <div class="stats">
-    <div class="stat">
-      মোট শিক্ষার্থী
-      <h2 id="reportTotal">0</h2>
-    </div>
-    <div class="stat">
-      উপস্থিত
-      <h2 id="reportPresent">0</h2>
-    </div>
-    <div class="stat">
-      অনুপস্থিত
-      <h2 id="reportAbsent">0</h2>
-    </div>
+    <div class="stat">মোট শিক্ষার্থী<h2 id="reportTotal">0</h2></div>
+    <div class="stat">উপস্থিত<h2 id="reportPresent">0</h2></div>
+    <div class="stat">অনুপস্থিত<h2 id="reportAbsent">0</h2></div>
   </div>
-
   <div class="table-wrap">
-    <table id="attendanceReportTable">
-      <thead>
-        <tr>
-          <th>নাম</th>
-          <th>রোল</th>
-          <th>অবস্থা</th>
-        </tr>
-      </thead>
+    <table>
+      <thead><tr><th>নাম</th><th>রোল</th><th>অবস্থা</th></tr></thead>
       <tbody id="attendanceReportList"></tbody>
     </table>
   </div>
@@ -219,14 +166,51 @@
 <!-- NOTICES -->
 <section id="notices" class="page" hidden>
   <h2>নোটিশ ব্যবস্থাপনা</h2>
-
   <div class="form-box">
     <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
-    <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
+    <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত"></textarea>
     <button id="saveNotice">নোটিশ প্রকাশ করুন</button>
   </div>
-
   <div id="noticeList"></div>
+</section>
+
+<!-- QUESTION MAKER -->
+<section id="questions" class="page" hidden>
+  <h2>📝 প্রশ্নপত্র তৈরি</h2>
+  <div class="form-box">
+    <input id="examName" placeholder="পরীক্ষার নাম">
+    <select id="questionClass">
+      <option value="">শ্রেণি নির্বাচন</option>
+      <option>ষষ্ঠ</option><option>সপ্তম</option>
+      <option>অষ্টম</option><option>নবম</option>
+      <option>দশম</option>
+    </select>
+    <input id="questionSubject" placeholder="বিষয়ের নাম">
+    <input id="examTime" placeholder="পরীক্ষার সময়">
+    <input id="fullMarks" type="number" min="1" placeholder="পূর্ণমান">
+
+    <h3>প্রশ্ন যোগ করুন</h3>
+    <select id="questionType">
+      <option value="MCQ">MCQ</option>
+      <option value="সংক্ষিপ্ত">সংক্ষিপ্ত প্রশ্ন</option>
+      <option value="সৃজনশীল">সৃজনশীল প্রশ্ন</option>
+      <option value="শূন্যস্থান">শূন্যস্থান পূরণ</option>
+      <option value="সত্য-মিথ্যা">সত্য/মিথ্যা</option>
+    </select>
+    <textarea id="questionText" placeholder="প্রশ্ন লিখুন"></textarea>
+    <input id="questionMarks" type="number" min="1" placeholder="প্রশ্নের নম্বর">
+    <button id="addQuestion">+ প্রশ্ন যোগ করুন</button>
+    <div id="questionDraftList"></div>
+    <button id="submitQuestionPaper">প্রধান শিক্ষকের কাছে জমা দিন</button>
+  </div>
+  <h3>আমার জমা দেওয়া প্রশ্নপত্র</h3>
+  <div id="myQuestionPapers"></div>
+</section>
+
+<!-- QUESTION REVIEW -->
+<section id="questionReview" class="page" hidden>
+  <h2>✅ প্রশ্নপত্র যাচাই ও অনুমোদন</h2>
+  <div id="pendingQuestionPapers"></div>
 </section>
 
 </main>
