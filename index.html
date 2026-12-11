@@ -4,90 +4,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
+<title>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<div id="loginPage" class="login-page">
+  <div class="login-box">
+    <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
+    <p>অ্যাডমিন লগইন</p>
+    <input id="email" type="email" placeholder="ইমেইল">
+    <input id="password" type="password" placeholder="পাসওয়ার্ড">
+    <button id="loginBtn">লগইন করুন</button>
+    <p id="loginMessage"></p>
+  </div>
+</div>
+
+<div id="app" class="app" style="display:none">
+
 <header>
   <h2>🎓 ইসলামপুর উচ্চ বিদ্যালয়</h2>
-  <p>School Management System</p>
+  <span>School Management System</span>
+  <button id="logoutBtn">লগআউট</button>
 </header>
 
-<main class="container">
+<div class="layout">
+<aside>
+  <button data-page="dashboard">🏠 ড্যাশবোর্ড</button>
+  <button data-page="students">👨‍🎓 শিক্ষার্থী</button>
+  <button data-page="teachers">👨‍🏫 শিক্ষক</button>
+  <button data-page="attendance">📋 হাজিরা</button>
+  <button data-page="notices">📢 নোটিশ</button>
+</aside>
 
-<section id="loginSection" class="card">
-  <h2>অ্যাডমিন লগইন</h2>
-  <form id="loginForm">
-    <input type="email" id="email" placeholder="ইমেইল" required>
-    <input type="password" id="password" placeholder="পাসওয়ার্ড" required>
-    <button type="submit">লগইন</button>
-  </form>
-  <p id="loginMessage"></p>
-</section>
+<main>
 
-<section id="appSection" hidden>
-
-<div class="topbar">
-  <h2>অ্যাডমিন ড্যাশবোর্ড</h2>
-  <button id="logoutBtn" class="danger">লগআউট</button>
-</div>
-
+<section id="dashboard" class="page">
+<h2>ড্যাশবোর্ড</h2>
 <div class="stats">
-  <div class="stat">
-    <h3 id="studentCount">0</h3>
-    <p>শিক্ষার্থী</p>
-  </div>
-  <div class="stat">
-    <h3 id="teacherCount">0</h3>
-    <p>শিক্ষক</p>
-  </div>
-  <div class="stat">
-    <h3 id="noticeCount">0</h3>
-    <p>নোটিশ</p>
-  </div>
+  <div class="stat">মোট শিক্ষার্থী<h2 id="studentCount">0</h2></div>
+  <div class="stat">মোট শিক্ষক<h2 id="teacherCount">0</h2></div>
+  <div class="stat">মোট নোটিশ<h2 id="noticeCount">0</h2></div>
 </div>
-
-<section class="card">
-  <h3>শিক্ষার্থী যোগ করুন</h3>
-  <form id="studentForm">
-    <input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
-    <input id="studentRoll" placeholder="রোল নম্বর" required>
-    <input id="studentClass" placeholder="শ্রেণি" required>
-    <input id="studentPhone" placeholder="অভিভাবকের মোবাইল">
-    <button type="submit">শিক্ষার্থী সংরক্ষণ</button>
-  </form>
-  <div id="studentList"></div>
+<h3>স্বাগতম, অ্যাডমিন</h3>
+<p>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার</p>
 </section>
 
-<section class="card">
-  <h3>শিক্ষক যোগ করুন</h3>
-  <form id="teacherForm">
-    <input id="teacherName" placeholder="শিক্ষকের নাম" required>
-    <input id="teacherSubject" placeholder="বিষয়" required>
-    <input id="teacherPhone" placeholder="মোবাইল নম্বর">
-    <input id="teacherEmail" type="email" placeholder="ইমেইল">
-    <button type="submit">শিক্ষক সংরক্ষণ</button>
-  </form>
-  <div id="teacherList"></div>
+<section id="students" class="page" hidden>
+<h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+<div class="form-box">
+  <input id="studentId" placeholder="শিক্ষার্থী আইডি">
+  <input id="studentName" placeholder="শিক্ষার্থীর নাম">
+  <input id="studentClass" placeholder="শ্রেণি">
+  <input id="studentRoll" placeholder="রোল নম্বর">
+  <input id="studentPhone" placeholder="অভিভাবকের মোবাইল">
+  <button id="saveStudent">শিক্ষার্থী সংরক্ষণ</button>
+  <button id="cancelStudentEdit" class="secondary" hidden>বাতিল</button>
+</div>
+<input id="studentSearch" placeholder="শিক্ষার্থী খুঁজুন...">
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>আইডি</th><th>নাম</th><th>শ্রেণি</th><th>রোল</th><th>মোবাইল</th><th>কাজ</th>
+</tr></thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
 </section>
 
-<section class="card">
-  <h3>নতুন নোটিশ প্রকাশ</h3>
-  <form id="noticeForm">
-    <input id="noticeTitle" placeholder="নোটিশের শিরোনাম" required>
-    <textarea id="noticeBody" placeholder="নোটিশের বিস্তারিত" required></textarea>
-    <button type="submit">নোটিশ প্রকাশ</button>
-  </form>
-  <div id="noticeList"></div>
+<section id="teachers" class="page" hidden>
+<h2>শিক্ষক ব্যবস্থাপনা</h2>
+<div class="form-box">
+  <input id="teacherId" placeholder="শিক্ষক আইডি">
+  <input id="teacherName" placeholder="শিক্ষকের নাম">
+  <input id="teacherSubject" placeholder="বিষয়">
+  <input id="teacherPhone" placeholder="মোবাইল নম্বর">
+  <button id="saveTeacher">শিক্ষক সংরক্ষণ</button>
+  <button id="cancelTeacherEdit" class="secondary" hidden>বাতিল</button>
+</div>
+<input id="teacherSearch" placeholder="শিক্ষক খুঁজুন...">
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>আইডি</th><th>নাম</th><th>বিষয়</th><th>মোবাইল</th><th>কাজ</th>
+</tr></thead>
+<tbody id="teacherList"></tbody>
+</table>
+</div>
 </section>
 
+<section id="attendance" class="page" hidden>
+<h2>দৈনিক হাজিরা</h2>
+<div class="form-box">
+  <label>তারিখ</label>
+  <input id="attendanceDate" type="date">
+  <label>শ্রেণি</label>
+  <select id="attendanceClass">
+    <option value="ষষ্ঠ">ষষ্ঠ</option>
+    <option value="সপ্তম">সপ্তম</option>
+    <option value="অষ্টম">অষ্টম</option>
+    <option value="নবম">নবম</option>
+    <option value="দশম">দশম</option>
+  </select>
+  <button id="loadAttendance">শিক্ষার্থী দেখুন</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>নাম</th><th>রোল</th><th>উপস্থিতি</th></tr></thead>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+<button id="saveAttendance">হাজিরা সংরক্ষণ</button>
 </section>
+
+<section id="notices" class="page" hidden>
+<h2>নোটিশ ব্যবস্থাপনা</h2>
+<div class="form-box">
+  <input id="noticeTitle" placeholder="নোটিশের শিরোনাম">
+  <textarea id="noticeText" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
+  <button id="saveNotice">নোটিশ প্রকাশ করুন</button>
+</div>
+<div id="noticeList"></div>
+</section>
+
 </main>
-
-<footer>
-  <p>© ইসলামপুর উচ্চ বিদ্যালয় | পরিচালনায় বিদ্যালয় কর্তৃপক্ষ</p>
-</footer>
+</div>
+</div>
 
 <script type="module" src="script.js"></script>
 </body>
