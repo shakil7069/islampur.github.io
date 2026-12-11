@@ -1,666 +1,326 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs,
-  deleteDoc,
-  doc,
-  updateDoc,
-  serverTimestamp
+getFirestore,collection,addDoc,getDocs,deleteDoc,doc,updateDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// =====================================
-// 1. FIREBASE CONFIGURATION
-// =====================================
-
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "islampur-school-management.firebaseapp.com",
-  projectId: "islampur-school-management",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+const firebaseConfig={
+apiKey:"AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
+authDomain:"islampur-school-management.firebaseapp.com",
+databaseURL:"https://islampur-school-management-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId:"islampur-school-management",
+storageBucket:"islampur-school-management.firebasestorage.app",
+messagingSenderId:"333169724117",
+appId:"1:333169724117:web:38de197622db607040f05c",
+measurementId:"G-CYFVXT35ZF"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let currentUser = null;
-let questionDraft = [];
+let currentUser=null;
+let questionDraft=[];
 
-// =====================================
-// 2. COMMON FUNCTIONS
-// =====================================
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
 
-const $ = id => document.getElementById(id);
-
-function value(id) {
-  return $(id).value.trim();
+function safe(t){
+return String(t??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
 }
 
-function escapeHTML(text) {
-  return String(text ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[c]);
+function errorMessage(e){
+const messages={
+"auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড ভুল।",
+"auth/invalid-api-key":"Firebase API Key ভুল।",
+"auth/operation-not-allowed":"Email/Password চালু করুন।",
+"auth/unauthorized-domain":"Firebase Authorized Domains ঠিক করুন।",
+"auth/network-request-failed":"ইন্টারনেট পরীক্ষা করুন।",
+"permission-denied":"Firestore Rules-এ অনুমতি নেই।"
+};
+alert(messages[e.code]||e.message||"সমস্যা হয়েছে।");
 }
 
-function message(id, text) {
-  $(id).textContent = text;
+async function getData(name){
+const s=await getDocs(collection(db,name));
+return s.docs.map(d=>({id:d.id,...d.data()}));
 }
 
-function localDate() {
-  const d = new Date();
-  const offset = d.getTimezoneOffset();
-  return new Date(d.getTime() - offset * 60000)
-    .toISOString().slice(0, 10);
+async function save(name,data){
+if(!currentUser)throw new Error("লগইন করা নেই");
+return addDoc(collection(db,name),{
+...data,createdAt:serverTimestamp(),
+createdBy:currentUser.uid,
+createdByEmail:currentUser.email
+});
 }
 
-function showError(error) {
-  const errors = {
-    "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড ভুল।",
-    "auth/user-not-found": "এই ইমেইলে অ্যাকাউন্ট নেই।",
-    "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
-    "auth/invalid-api-key": "Firebase API Key ভুল।",
-    "auth/operation-not-allowed": "Email/Password Authentication চালু করুন।",
-    "auth/unauthorized-domain": "Firebase Authorized Domains-এ ওয়েবসাইট যোগ করুন।",
-    "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করুন।",
-    "permission-denied": "Firestore Rules-এ অনুমতি নেই।",
-    "unavailable": "Firebase সার্ভার পাওয়া যাচ্ছে না।"
-  };
-
-  alert(errors[error.code] || error.message || "একটি সমস্যা হয়েছে।");
+async function remove(name,id){
+await deleteDoc(doc(db,name,id));
 }
 
-async function loadCollection(name) {
-  const snapshot = await getDocs(collection(db, name));
-  return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+// LOGIN
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("loginBtn");
+btn.disabled=true;
+btn.textContent="লগইন হচ্ছে...";
+$("loginMessage").textContent="";
+try{
+await signInWithEmailAndPassword(auth,val("email"),$("password").value);
+}catch(e){
+$("loginMessage").textContent=e.message;
+errorMessage(e);
+}finally{
+btn.disabled=false;
+btn.textContent="লগইন";
 }
-
-async function saveRecord(name, data) {
-  return await addDoc(collection(db, name), {
-    ...data,
-    createdAt: serverTimestamp(),
-    createdBy: currentUser.uid,
-    createdByEmail: currentUser.email
-  });
-}
-
-async function removeRecord(name, id) {
-  await deleteDoc(doc(db, name, id));
-}
-
-// =====================================
-// 3. LOGIN SYSTEM
-// =====================================
-
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const email = value("email");
-  const password = $("password").value;
-  const btn = $("loginBtn");
-
-  btn.disabled = true;
-  btn.textContent = "লগইন হচ্ছে...";
-  message("loginMessage", "");
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    message("loginMessage", "");
-    showError(error);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "লগইন";
-  }
 });
 
-$("logoutBtn").addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    showError(error);
-  }
+$("logoutBtn").addEventListener("click",async()=>{
+try{await signOut(auth)}catch(e){errorMessage(e)}
 });
 
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-
-  if (user) {
-    $("loginPage").classList.add("hidden");
-    $("appShell").classList.remove("hidden");
-    $("userInfo").textContent = user.email;
-
-    $("attendanceDate").value = localDate();
-
-    if (!$("reportMonth").value) {
-      $("reportMonth").value = localDate().slice(0, 7);
-    }
-
-    await loadDashboard();
-  } else {
-    $("loginPage").classList.remove("hidden");
-    $("appShell").classList.add("hidden");
-  }
+onAuthStateChanged(auth,async user=>{
+currentUser=user;
+if(user){
+$("loginPage").classList.add("hidden");
+$("appShell").classList.remove("hidden");
+$("userInfo").textContent=user.email;
+$("attendanceDate").value=new Date().toLocaleDateString("en-CA");
+$("reportMonth").value=new Date().toLocaleDateString("en-CA").slice(0,7);
+try{await dashboard()}catch(e){errorMessage(e)}
+}else{
+$("loginPage").classList.remove("hidden");
+$("appShell").classList.add("hidden");
+}
 });
 
-// =====================================
-// 4. PAGE NAVIGATION
-// =====================================
-
-function showPage(pageId) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.add("hidden");
-  });
-
-  const page = $(pageId);
-  if (!page) return;
-
-  page.classList.remove("hidden");
-
-  const loaders = {
-    dashboard: loadDashboard,
-    students: loadStudents,
-    teachers: loadTeachers,
-    attendance: loadAttendance,
-    attendanceReport: showAttendanceReport,
-    notices: loadNotices,
-    questions: loadMyQuestionPapers,
-    questionReview: loadPendingPapers
-  };
-
-  if (loaders[pageId]) {
-    loaders[pageId]().catch(showError);
-  }
+// NAVIGATION
+async function page(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+$(id).classList.remove("hidden");
+const functions={
+dashboard,students,teachers,attendance,report,notices,questions,review
+};
+try{await functions[id]()}catch(e){errorMessage(e)}
 }
 
-document.querySelectorAll("nav button[data-page]")
-.forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.page);
-  });
+document.querySelectorAll("nav button").forEach(b=>{
+b.addEventListener("click",()=>page(b.dataset.page));
 });
 
-// =====================================
-// 5. DASHBOARD
-// =====================================
-
-async function loadDashboard() {
-  const [students, teachers, notices, papers] = await Promise.all([
-    loadCollection("students"),
-    loadCollection("teachers"),
-    loadCollection("notices"),
-    loadCollection("questionPapers")
-  ]);
-
-  $("studentCount").textContent = students.length;
-  $("teacherCount").textContent = teachers.length;
-  $("noticeCount").textContent = notices.length;
-  $("paperCount").textContent = papers.length;
+// DASHBOARD
+async function dashboard(){
+const [s,t,n,q]=await Promise.all([
+getData("students"),getData("teachers"),
+getData("notices"),getData("questionPapers")
+]);
+$("studentCount").textContent=s.length;
+$("teacherCount").textContent=t.length;
+$("noticeCount").textContent=n.length;
+$("paperCount").textContent=q.length;
 }
 
-// =====================================
-// 6. STUDENT MANAGEMENT
-// =====================================
-
-$("addStudent").addEventListener("click", async () => {
-  const name = value("studentName");
-  const roll = value("studentRoll");
-  const studentClass = value("studentClass");
-
-  if (!name || !roll || !studentClass) {
-    return alert("সব তথ্য পূরণ করুন।");
-  }
-
-  try {
-    await saveRecord("students", {
-      name,
-      roll,
-      studentClass
-    });
-
-    $("studentName").value = "";
-    $("studentRoll").value = "";
-    $("studentClass").value = "";
-
-    alert("শিক্ষার্থী সফলভাবে যোগ হয়েছে।");
-    await loadStudents();
-    await loadDashboard();
-
-  } catch (error) {
-    showError(error);
-  }
+// STUDENTS
+$("addStudent").onclick=async()=>{
+if(!val("studentName")||!val("studentRoll")||!val("studentClass"))
+return alert("সব তথ্য পূরণ করুন");
+try{
+await save("students",{
+name:val("studentName"),roll:val("studentRoll"),
+studentClass:val("studentClass")
 });
+$("studentName").value=$("studentRoll").value=$("studentClass").value="";
+alert("শিক্ষার্থী যোগ হয়েছে");
+await students();await dashboard();
+}catch(e){errorMessage(e)}
+};
 
-async function loadStudents() {
-  const students = await loadCollection("students");
+async function students(){
+const data=await getData("students");
+$("studentList").innerHTML=data.map(s=>`
+<div class="item"><b>${safe(s.name)}</b><br>
+রোল: ${safe(s.roll)} | শ্রেণি: ${safe(s.studentClass)}
+<button data-del-student="${s.id}">মুছুন</button></div>`).join("")||"কোনো শিক্ষার্থী নেই";
+}
+$("studentList").onclick=async e=>{
+const id=e.target.dataset.delStudent;
+if(!id||!confirm("মুছে ফেলবেন?"))return;
+try{await remove("students",id);await students();await dashboard()}catch(e){errorMessage(e)}
+};
 
-  $("studentList").innerHTML = students.map(s => `
-    <div class="item">
-      <b>${escapeHTML(s.name)}</b><br>
-      রোল: ${escapeHTML(s.roll)} |
-      শ্রেণি: ${escapeHTML(s.studentClass)}
-      <button data-delete-student="${s.id}">মুছুন</button>
-    </div>
-  `).join("") || "কোনো শিক্ষার্থী পাওয়া যায়নি।";
+// TEACHERS
+$("addTeacher").onclick=async()=>{
+if(!val("teacherName")||!val("teacherSubject")||!val("teacherEmail"))
+return alert("সব তথ্য পূরণ করুন");
+try{
+await save("teachers",{
+name:val("teacherName"),subject:val("teacherSubject"),email:val("teacherEmail")
+});
+$("teacherName").value=$("teacherSubject").value=$("teacherEmail").value="";
+alert("শিক্ষক যোগ হয়েছে");
+await teachers();await dashboard();
+}catch(e){errorMessage(e)}
+};
+
+async function teachers(){
+const data=await getData("teachers");
+$("teacherList").innerHTML=data.map(t=>`
+<div class="item"><b>${safe(t.name)}</b><br>
+বিষয়: ${safe(t.subject)}<br>ইমেইল: ${safe(t.email)}
+<button data-del-teacher="${t.id}">মুছুন</button></div>`).join("")||"কোনো শিক্ষক নেই";
+}
+$("teacherList").onclick=async e=>{
+const id=e.target.dataset.delTeacher;
+if(!id||!confirm("মুছে ফেলবেন?"))return;
+try{await remove("teachers",id);await teachers();await dashboard()}catch(e){errorMessage(e)}
+};
+
+// ATTENDANCE
+$("saveAttendance").onclick=async()=>{
+const date=val("attendanceDate"),c=val("attendanceClass"),r=val("attendanceRoll"),st=val("attendanceStatus");
+if(!date||!c||!r)return alert("সব তথ্য দিন");
+try{
+const data=await getData("attendance");
+const old=data.find(a=>a.date===date&&a.studentClass===c&&a.roll===r);
+if(old){
+await updateDoc(doc(db,"attendance",old.id),{status:st,updatedAt:serverTimestamp()});
+}else{
+await save("attendance",{date,studentClass:c,roll:r,status:st});
+}
+alert("হাজিরা সংরক্ষণ হয়েছে");
+await attendance();
+}catch(e){errorMessage(e)}
+};
+
+async function attendance(){
+const data=await getData("attendance");
+$("attendanceList").innerHTML=data.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,100).map(a=>`
+<div class="item">${safe(a.date)} | ${safe(a.studentClass)} | রোল ${safe(a.roll)} | ${safe(a.status)}</div>
+`).join("")||"কোনো হাজিরা নেই";
 }
 
-$("studentList").addEventListener("click", async e => {
-  const id = e.target.dataset.deleteStudent;
-  if (!id || !confirm("শিক্ষার্থী মুছে ফেলবেন?")) return;
+// REPORT
+$("showReport").onclick=async()=>{try{await report()}catch(e){errorMessage(e)}};
 
-  try {
-    await removeRecord("students", id);
-    await loadStudents();
-    await loadDashboard();
-  } catch (error) {
-    showError(error);
-  }
+async function report(){
+const month=val("reportMonth");
+if(!month)return;
+const data=(await getData("attendance")).filter(a=>a.date?.startsWith(month));
+const present=data.filter(a=>a.status==="উপস্থিত").length;
+const absent=data.filter(a=>a.status==="অনুপস্থিত").length;
+$("reportResult").innerHTML=`
+<h3>হাজিরা রিপোর্ট: ${safe(month)}</h3>
+<p>মোট: ${data.length} | উপস্থিত: ${present} | অনুপস্থিত: ${absent}</p>
+<table border="1" cellpadding="8" width="100%">
+<tr><th>তারিখ</th><th>শ্রেণি</th><th>রোল</th><th>অবস্থা</th></tr>
+${data.map(a=>`<tr><td>${safe(a.date)}</td><td>${safe(a.studentClass)}</td><td>${safe(a.roll)}</td><td>${safe(a.status)}</td></tr>`).join("")}
+</table>`;
+}
+$("printReport").onclick=()=>window.print();
+
+// NOTICES
+$("publishNotice").onclick=async()=>{
+if(!val("noticeTitle")||!val("noticeText"))return alert("নোটিশ লিখুন");
+try{
+await save("notices",{title:val("noticeTitle"),text:val("noticeText")});
+$("noticeTitle").value=$("noticeText").value="";
+alert("নোটিশ প্রকাশ হয়েছে");
+await notices();await dashboard();
+}catch(e){errorMessage(e)}
+};
+
+async function notices(){
+const data=await getData("notices");
+$("noticeList").innerHTML=data.map(n=>`
+<div class="item"><h3>${safe(n.title)}</h3><p>${safe(n.text)}</p>
+<button data-del-notice="${n.id}">মুছুন</button></div>`).join("")||"নোটিশ নেই";
+}
+$("noticeList").onclick=async e=>{
+const id=e.target.dataset.delNotice;
+if(!id||!confirm("নোটিশ মুছবেন?"))return;
+try{await remove("notices",id);await notices();await dashboard()}catch(e){errorMessage(e)}
+};
+
+// QUESTION CREATION
+$("addQuestion").onclick=()=>{
+const text=val("questionText"),marks=Number(val("questionMarks"));
+if(!text||!marks||marks<=0)return alert("প্রশ্ন ও নম্বর দিন");
+questionDraft.push({text,type:val("questionType"),marks});
+$("questionText").value=$("questionMarks").value="";
+renderDraft();
+};
+
+function renderDraft(){
+$("questionDraftList").innerHTML=questionDraft.map((q,i)=>`
+<div class="item">${i+1}. ${safe(q.type)}: ${safe(q.text)} (${q.marks})
+<button data-remove-draft="${i}">বাদ দিন</button></div>`).join("");
+}
+$("questionDraftList").onclick=e=>{
+const i=e.target.dataset.removeDraft;
+if(i===undefined)return;
+questionDraft.splice(Number(i),1);renderDraft();
+};
+
+$("submitQuestionPaper").onclick=async()=>{
+const exam=val("examName"),c=val("questionClass"),sub=val("questionSubject"),time=val("examTime"),full=Number(val("fullMarks"));
+if(!exam||!c||!sub||!time||!full||!questionDraft.length)
+return alert("সব তথ্য ও প্রশ্ন পূরণ করুন");
+if(questionDraft.reduce((s,q)=>s+q.marks,0)>full)
+return alert("প্রশ্নের মোট নম্বর পূর্ণমানের বেশি");
+try{
+await save("questionPapers",{
+examName:exam,studentClass:c,subject:sub,
+examTime:time,fullMarks:full,
+questions:questionDraft,status:"pending"
 });
+questionDraft=[];
+renderDraft();
+["examName","questionClass","questionSubject","examTime","fullMarks"].forEach(id=>$(id).value="");
+alert("প্রশ্নপত্র জমা হয়েছে");
+await questions();await dashboard();
+}catch(e){errorMessage(e)}
+};
 
-// =====================================
-// 7. TEACHER MANAGEMENT
-// =====================================
-
-$("addTeacher").addEventListener("click", async () => {
-  const name = value("teacherName");
-  const subject = value("teacherSubject");
-  const email = value("teacherEmail");
-
-  if (!name || !subject || !email) {
-    return alert("সব তথ্য পূরণ করুন।");
-  }
-
-  try {
-    await saveRecord("teachers", { name, subject, email });
-
-    $("teacherName").value = "";
-    $("teacherSubject").value = "";
-    $("teacherEmail").value = "";
-
-    alert("শিক্ষক যোগ হয়েছে।");
-    await loadTeachers();
-    await loadDashboard();
-
-  } catch (error) {
-    showError(error);
-  }
-});
-
-async function loadTeachers() {
-  const teachers = await loadCollection("teachers");
-
-  $("teacherList").innerHTML = teachers.map(t => `
-    <div class="item">
-      <b>${escapeHTML(t.name)}</b><br>
-      বিষয়: ${escapeHTML(t.subject)}<br>
-      ইমেইল: ${escapeHTML(t.email)}
-      <button data-delete-teacher="${t.id}">মুছুন</button>
-    </div>
-  `).join("") || "কোনো শিক্ষক পাওয়া যায়নি।";
+async function questions(){
+const data=(await getData("questionPapers")).filter(p=>p.createdBy===currentUser.uid);
+$("myQuestionPapers").innerHTML=data.map(p=>`
+<div class="item"><b>${safe(p.examName)}</b><br>
+শ্রেণি: ${safe(p.studentClass)} | বিষয়: ${safe(p.subject)}<br>
+অবস্থা: ${safe(p.status)}</div>`).join("")||"কোনো প্রশ্নপত্র নেই";
 }
 
-$("teacherList").addEventListener("click", async e => {
-  const id = e.target.dataset.deleteTeacher;
-  if (!id || !confirm("শিক্ষক মুছে ফেলবেন?")) return;
-
-  try {
-    await removeRecord("teachers", id);
-    await loadTeachers();
-    await loadDashboard();
-  } catch (error) {
-    showError(error);
-  }
-});
-
-// =====================================
-// 8. DAILY ATTENDANCE
-// =====================================
-
-$("saveAttendance").addEventListener("click", async () => {
-  const date = value("attendanceDate");
-  const studentClass = value("attendanceClass");
-  const roll = value("attendanceRoll");
-  const status = value("attendanceStatus");
-
-  if (!date || !studentClass || !roll) {
-    return alert("তারিখ, শ্রেণি ও রোল লিখুন।");
-  }
-
-  try {
-    const all = await loadCollection("attendance");
-
-    const existing = all.find(a =>
-      a.date === date &&
-      a.studentClass === studentClass &&
-      a.roll === roll
-    );
-
-    if (existing) {
-      await updateDoc(doc(db, "attendance", existing.id), {
-        status,
-        updatedAt: serverTimestamp()
-      });
-      alert("আগের হাজিরা আপডেট হয়েছে।");
-    } else {
-      await saveRecord("attendance", {
-        date,
-        studentClass,
-        roll,
-        status
-      });
-      alert("হাজিরা সংরক্ষণ হয়েছে।");
-    }
-
-    await loadAttendance();
-
-  } catch (error) {
-    showError(error);
-  }
-});
-
-async function loadAttendance() {
-  const records = await loadCollection("attendance");
-
-  $("attendanceList").innerHTML = records
-    .sort((a,b) => (b.date || "").localeCompare(a.date || ""))
-    .slice(0, 100)
-    .map(a => `
-      <div class="item">
-        তারিখ: ${escapeHTML(a.date)} |
-        শ্রেণি: ${escapeHTML(a.studentClass)} |
-        রোল: ${escapeHTML(a.roll)} |
-        <b>${escapeHTML(a.status)}</b>
-      </div>
-    `).join("") || "কোনো হাজিরা নেই।";
+// QUESTION REVIEW
+async function review(){
+const data=await getData("questionPapers");
+$("pendingQuestionPapers").innerHTML=data.map(p=>`
+<div class="item"><h3>${safe(p.examName)}</h3>
+শ্রেণি: ${safe(p.studentClass)} | বিষয়: ${safe(p.subject)}
+<p>শিক্ষক: ${safe(p.createdByEmail)}</p>
+<p>অবস্থা: ${safe(p.status)}</p>
+${(p.questions||[]).map((q,i)=>`<p>${i+1}. ${safe(q.text)} (${safe(q.marks)})</p>`).join("")}
+${p.status==="pending"?`<button data-approve="${p.id}">অনুমোদন</button><button data-reject="${p.id}">বাতিল</button>`:""}
+</div>`).join("")||"কোনো প্রশ্নপত্র নেই";
 }
-
-// =====================================
-// 9. MONTHLY ATTENDANCE REPORT
-// =====================================
-
-$("showReport").addEventListener("click", async () => {
-  try {
-    await showAttendanceReport();
-  } catch (error) {
-    showError(error);
-  }
+$("pendingQuestionPapers").onclick=async e=>{
+const id=e.target.dataset.approve||e.target.dataset.reject;
+if(!id)return;
+if(!confirm("প্রশ্নপত্রের অবস্থা পরিবর্তন করবেন?"))return;
+try{
+await updateDoc(doc(db,"questionPapers",id),{
+status:e.target.dataset.approve?"approved":"rejected",
+reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid
 });
-
-async function showAttendanceReport() {
-  const month = value("reportMonth");
-
-  if (!month) return;
-
-  const records = await loadCollection("attendance");
-
-  const filtered = records.filter(a =>
-    a.date && a.date.startsWith(month)
-  );
-
-  const present = filtered.filter(a => a.status === "উপস্থিত").length;
-  const absent = filtered.filter(a => a.status === "অনুপস্থিত").length;
-
-  $("reportResult").innerHTML = `
-    <h3>মাসিক হাজিরা রিপোর্ট: ${escapeHTML(month)}</h3>
-    <p>মোট হাজিরা: ${filtered.length}</p>
-    <p>উপস্থিত: ${present}</p>
-    <p>অনুপস্থিত: ${absent}</p>
-    <table border="1" cellpadding="8" width="100%">
-      <tr>
-        <th>তারিখ</th>
-        <th>শ্রেণি</th>
-        <th>রোল</th>
-        <th>অবস্থা</th>
-      </tr>
-      ${filtered.map(a => `
-        <tr>
-          <td>${escapeHTML(a.date)}</td>
-          <td>${escapeHTML(a.studentClass)}</td>
-          <td>${escapeHTML(a.roll)}</td>
-          <td>${escapeHTML(a.status)}</td>
-        </tr>
-      `).join("")}
-    </table>
-  `;
-}
-
-$("printReport").addEventListener("click", () => {
-  if (!$("reportResult").innerHTML.trim()) {
-    return alert("আগে রিপোর্ট দেখুন।");
-  }
-  window.print();
-});
-
-// =====================================
-// 10. NOTICE MANAGEMENT
-// =====================================
-
-$("publishNotice").addEventListener("click", async () => {
-  const title = value("noticeTitle");
-  const text = value("noticeText");
-
-  if (!title || !text) {
-    return alert("নোটিশের শিরোনাম ও লেখা দিন।");
-  }
-
-  try {
-    await saveRecord("notices", { title, text });
-
-    $("noticeTitle").value = "";
-    $("noticeText").value = "";
-
-    alert("নোটিশ প্রকাশ হয়েছে।");
-    await loadNotices();
-    await loadDashboard();
-
-  } catch (error) {
-    showError(error);
-  }
-});
-
-async function loadNotices() {
-  const notices = await loadCollection("notices");
-
-  $("noticeList").innerHTML = notices.map(n => `
-    <div class="item">
-      <h3>${escapeHTML(n.title)}</h3>
-      <p>${escapeHTML(n.text)}</p>
-      <button data-delete-notice="${n.id}">মুছুন</button>
-    </div>
-  `).join("") || "কোনো নোটিশ নেই।";
-}
-
-$("noticeList").addEventListener("click", async e => {
-  const id = e.target.dataset.deleteNotice;
-  if (!id || !confirm("নোটিশ মুছে ফেলবেন?")) return;
-
-  try {
-    await removeRecord("notices", id);
-    await loadNotices();
-    await loadDashboard();
-  } catch (error) {
-    showError(error);
-  }
-});
-
-// =====================================
-// 11. QUESTION PAPER CREATION
-// =====================================
-
-$("addQuestion").addEventListener("click", () => {
-  const text = value("questionText");
-  const type = value("questionType");
-  const marks = Number(value("questionMarks"));
-
-  if (!text || !marks || marks <= 0) {
-    return alert("প্রশ্ন ও সঠিক নম্বর লিখুন।");
-  }
-
-  questionDraft.push({ text, type, marks });
-
-  $("questionText").value = "";
-  $("questionMarks").value = "";
-
-  renderDraft();
-});
-
-function renderDraft() {
-  $("questionDraftList").innerHTML = questionDraft.map((q, i) => `
-    <div class="item">
-      <b>${i + 1}. ${escapeHTML(q.type)}</b><br>
-      ${escapeHTML(q.text)}<br>
-      নম্বর: ${q.marks}
-      <button data-remove-draft="${i}">বাদ দিন</button>
-    </div>
-  `).join("") || "এখনো কোনো প্রশ্ন যোগ হয়নি।";
-}
-
-$("questionDraftList").addEventListener("click", e => {
-  const index = e.target.dataset.removeDraft;
-  if (index === undefined) return;
-
-  questionDraft.splice(Number(index), 1);
-  renderDraft();
-});
-
-$("submitQuestionPaper").addEventListener("click", async () => {
-  const examName = value("examName");
-  const studentClass = value("questionClass");
-  const subject = value("questionSubject");
-  const examTime = value("examTime");
-  const fullMarks = Number(value("fullMarks"));
-
-  if (!examName || !studentClass || !subject ||
-      !examTime || !fullMarks || questionDraft.length === 0) {
-    return alert("পরীক্ষার সব তথ্য ও প্রশ্ন পূরণ করুন।");
-  }
-
-  const totalMarks = questionDraft.reduce((sum, q) => sum + q.marks, 0);
-
-  if (totalMarks > fullMarks) {
-    return alert("প্রশ্নের মোট নম্বর পূর্ণমানের বেশি হয়েছে।");
-  }
-
-  try {
-    await saveRecord("questionPapers", {
-      examName,
-      studentClass,
-      subject,
-      examTime,
-      fullMarks,
-      questions: questionDraft,
-      status: "pending"
-    });
-
-    questionDraft = [];
-    renderDraft();
-
-    $("examName").value = "";
-    $("questionClass").value = "";
-    $("questionSubject").value = "";
-    $("examTime").value = "";
-    $("fullMarks").value = "";
-
-    alert("প্রশ্নপত্র যাচাইয়ের জন্য জমা হয়েছে।");
-
-    await loadMyQuestionPapers();
-    await loadDashboard();
-
-  } catch (error) {
-    showError(error);
-  }
-});
-
-async function loadMyQuestionPapers() {
-  const papers = await loadCollection("questionPapers");
-
-  const mine = papers.filter(p => p.createdBy === currentUser.uid);
-
-  $("myQuestionPapers").innerHTML = mine.map(p => `
-    <div class="item">
-      <b>${escapeHTML(p.examName)}</b><br>
-      শ্রেণি: ${escapeHTML(p.studentClass)} |
-      বিষয়: ${escapeHTML(p.subject)}<br>
-      পূর্ণমান: ${escapeHTML(p.fullMarks)}<br>
-      অবস্থা: <b>${escapeHTML(p.status)}</b>
-    </div>
-  `).join("") || "আপনি এখনো কোনো প্রশ্নপত্র জমা দেননি।";
-}
-
-// =====================================
-// 12. QUESTION PAPER REVIEW
-// =====================================
-
-async function loadPendingPapers() {
-  const papers = await loadCollection("questionPapers");
-
-  $("pendingQuestionPapers").innerHTML = papers.map(p => `
-    <div class="item">
-      <h3>${escapeHTML(p.examName)}</h3>
-      শ্রেণি: ${escapeHTML(p.studentClass)}<br>
-      বিষয়: ${escapeHTML(p.subject)}<br>
-      শিক্ষক: ${escapeHTML(p.createdByEmail)}<br>
-      অবস্থা: <b>${escapeHTML(p.status)}</b>
-      <hr>
-      ${(p.questions || []).map((q, i) => `
-        <p>${i + 1}. ${escapeHTML(q.type)}:
-        ${escapeHTML(q.text)}
-        (${escapeHTML(q.marks)} নম্বর)</p>
-      `).join("")}
-      ${p.status === "pending" ? `
-        <button data-approve="${p.id}">অনুমোদন</button>
-        <button data-reject="${p.id}">বাতিল</button>
-      ` : ""}
-    </div>
-  `).join("") || "কোনো প্রশ্নপত্র জমা নেই।";
-}
-
-$("pendingQuestionPapers").addEventListener("click", async e => {
-  const approve = e.target.dataset.approve;
-  const reject = e.target.dataset.reject;
-  const id = approve || reject;
-
-  if (!id) return;
-
-  if (!confirm(approve ?
-      "প্রশ্নপত্র অনুমোদন করবেন?" :
-      "প্রশ্নপত্র বাতিল করবেন?")) return;
-
-  try {
-    await updateDoc(doc(db, "questionPapers", id), {
-      status: approve ? "approved" : "rejected",
-      reviewedAt: serverTimestamp(),
-      reviewedBy: currentUser.uid
-    });
-
-    alert("প্রশ্নপত্রের অবস্থা পরিবর্তন হয়েছে।");
-    await loadPendingPapers();
-    await loadMyQuestionPapers();
-    await loadDashboard();
-
-  } catch (error) {
-    showError(error);
-  }
-});
-
-// =====================================
-// 13. STARTUP
-// =====================================
+await review();await questions();await dashboard();
+}catch(e){errorMessage(e)}
+};
 
 renderDraft();
