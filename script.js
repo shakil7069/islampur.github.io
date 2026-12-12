@@ -22,7 +22,14 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// ================= FIREBASE CONFIG =================
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
+
+// ================ FIREBASE CONFIG ================
 
 const firebaseConfig = {
   apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
@@ -38,16 +45,22 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 
-// ================= COMMON FUNCTIONS =================
+// ================ COMMON ================
 
 let currentUser = null;
 let questionDraft = [];
+let feeItems = [];
 let lastReceipt = null;
 
 const $ = id => document.getElementById(id);
 
 const val = id => $(id)?.value?.trim() || "";
+
+const setVal = (id, value) => {
+  if ($(id)) $(id).value = value ?? "";
+};
 
 const say = (id, message) => {
   if ($(id)) $(id).textContent = message;
@@ -63,7 +76,10 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
 
 async function getAll(name) {
   const snapshot = await getDocs(collection(db, name));
-  return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  return snapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
 }
 
 async function saveData(name, data) {
@@ -80,11 +96,7 @@ async function removeData(name, id) {
 
 function showPage(page) {
   document.querySelectorAll(".page").forEach(p => {
-    p.style.display = p.id === page ? "block" : "none";
-  });
-
-  document.querySelectorAll("[data-page]").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === page);
+    p.classList.toggle("active", p.id === page);
   });
 }
 
@@ -92,12 +104,12 @@ function openPrintWindow(title, content) {
   const win = window.open("", "_blank");
 
   if (!win) {
-    alert("প্রিন্ট করার জন্য Browser Pop-up অনুমতি দিন।");
+    alert("Browser-এর Pop-up অনুমতি চালু করুন।");
     return;
   }
 
   win.document.write(`
-    <!DOCTYPE html>
+    <!doctype html>
     <html lang="bn">
     <head>
       <meta charset="UTF-8">
@@ -105,21 +117,22 @@ function openPrintWindow(title, content) {
       <style>
         body {
           font-family: Arial, sans-serif;
-          padding: 25px;
+          padding: 20px;
           color: #111;
         }
         h1,h2,h3,p { text-align:center; }
         table {
           width:100%;
           border-collapse:collapse;
-          margin-top:15px;
+          margin-top:12px;
         }
         th,td {
           border:1px solid #333;
           padding:8px;
           text-align:center;
         }
-        @page { size:A4; margin:15mm; }
+        img { max-width:100%; }
+        @page { size:A4; margin:12mm; }
         @media print {
           body { padding:0; }
         }
@@ -137,11 +150,10 @@ function openPrintWindow(title, content) {
   win.document.close();
 }
 
-// ================= LOGIN =================
+// ================ LOGIN ================
 
 $("loginForm")?.addEventListener("submit", async e => {
   e.preventDefault();
-
   say("loginMessage", "লগইন হচ্ছে...");
 
   try {
@@ -179,6 +191,7 @@ onAuthStateChanged(auth, async user => {
 
     if ($("loginPage")) $("loginPage").style.display = "none";
     if ($("appShell")) $("appShell").style.display = "block";
+    say("userInfo", user.email);
 
     await refreshAll();
 
@@ -187,7 +200,7 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-// ================= NAVIGATION =================
+// ================ NAVIGATION ================
 
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
@@ -195,13 +208,15 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
-// ================= DASHBOARD =================
+// ================ DASHBOARD ================
 
 async function refreshDashboard() {
-  const students = await getAll("students");
-  const teachers = await getAll("teachers");
-  const notices = await getAll("notices");
-  const papers = await getAll("papers");
+  const [students, teachers, notices, papers] = await Promise.all([
+    getAll("students"),
+    getAll("teachers"),
+    getAll("notices"),
+    getAll("papers")
+  ]);
 
   say("studentCount", students.length);
   say("teacherCount", teachers.length);
@@ -219,55 +234,100 @@ async function refreshAll() {
   await loadFeeReport();
 }
 
-// ================= STUDENTS =================
+// ================ STUDENTS + PHOTO + ID ================
 
 $("addStudent")?.addEventListener("click", async () => {
-  const name = val("studentName");
-  const roll = val("studentRoll");
-  const studentClass = val("studentClass");
-
-  if (!name || !roll || !studentClass) {
-    return alert("সব তথ্য পূরণ করুন।");
-  }
-
   try {
+    const name = val("studentName");
+    const roll = val("studentRoll");
+    const studentClass = val("studentClass");
+    const photoFile = $("studentPhoto")?.files?.[0];
+
+    if (!name || !roll || !studentClass) {
+      return alert("নাম, রোল ও শ্রেণি পূরণ করুন।");
+    }
+
+    if (!photoFile) {
+      return alert("শিক্ষার্থীর ছবি নির্বাচন করুন।");
+    }
+
+    if (!photoFile.type.startsWith("image/")) {
+      return alert("শুধু ছবি নির্বাচন করুন।");
+    }
+
+    if (photoFile.size > 2 * 1024 * 1024) {
+      return alert("ছবির সাইজ ২ MB-এর মধ্যে রাখুন।");
+    }
+
+    const studentId = "IS-" + new Date().getFullYear() + "-" + Date.now();
+
+    const photoRef = ref(
+      storage,
+      "student-photos/" + studentId
+    );
+
+    await uploadBytes(photoRef, photoFile);
+    const photoURL = await getDownloadURL(photoRef);
+
     await saveData("students", {
+      studentId,
+      admissionCode: studentId,
       name,
       roll,
       studentClass,
-      admissionCode: "IS-" + Date.now()
+      photoURL,
+      academicYear: new Date().getFullYear()
     });
 
-    $("studentName").value = "";
-    $("studentRoll").value = "";
+    setVal("studentName", "");
+    setVal("studentRoll", "");
+    if ($("studentPhoto")) $("studentPhoto").value = "";
 
     await loadStudents();
     await refreshDashboard();
 
-    alert("শিক্ষার্থী ভর্তি সম্পন্ন হয়েছে।");
+    alert("শিক্ষার্থী ভর্তি ও Student ID তৈরি হয়েছে।");
 
   } catch (error) {
-    alert(error.message);
+    alert("শিক্ষার্থী সংরক্ষণ সমস্যা: " + error.message);
   }
 });
 
 async function loadStudents() {
   const students = await getAll("students");
+  const list = $("studentList");
 
-  if (!$("studentList")) return;
+  if (!list) return;
 
-  $("studentList").innerHTML = students.map(s => `
-    <div class="list-item">
-      ${esc(s.name)} | রোল: ${esc(s.roll)}
-      | শ্রেণি: ${esc(s.studentClass)}
-      <button data-delete-student="${s.id}">মুছুন</button>
+  list.innerHTML = students.map(s => `
+    <div class="card">
+      <div class="row">
+        <div>
+          ${s.photoURL
+            ? `<img src="${esc(s.photoURL)}" alt="ছবি"
+                style="width:65px;height:70px;object-fit:cover">`
+            : ""}
+        </div>
+        <div>
+          <b>${esc(s.name)}</b><br>
+          ID: ${esc(s.studentId || s.admissionCode)}<br>
+          শ্রেণি: ${esc(s.studentClass)}<br>
+          রোল: ${esc(s.roll)}
+        </div>
+      </div>
+      <button data-card-student="${esc(s.id)}">আইডি কার্ড</button>
+      <button class="danger" data-delete-student="${esc(s.id)}">মুছুন</button>
     </div>
   `).join("");
 
-  document.querySelectorAll("[data-delete-student]").forEach(btn => {
-    btn.onclick = async () => {
-      if (confirm("শিক্ষার্থী মুছবেন?")) {
-        await removeData("students", btn.dataset.deleteStudent);
+  list.querySelectorAll("[data-card-student]").forEach(button => {
+    button.onclick = () => generateStudentIdCard(button.dataset.cardStudent);
+  });
+
+  list.querySelectorAll("[data-delete-student]").forEach(button => {
+    button.onclick = async () => {
+      if (confirm("এই শিক্ষার্থী মুছবেন?")) {
+        await removeData("students", button.dataset.deleteStudent);
         await loadStudents();
         await refreshDashboard();
       }
@@ -275,45 +335,115 @@ async function loadStudents() {
   });
 }
 
-// ================= TEACHERS =================
+async function generateStudentIdCard(documentId) {
+  try {
+    const studentDoc = await getDoc(doc(db, "students", documentId));
+
+    if (!studentDoc.exists()) {
+      return alert("শিক্ষার্থী পাওয়া যায়নি।");
+    }
+
+    const s = studentDoc.data();
+    const studentId = s.studentId || s.admissionCode || documentId;
+
+    const container = $("studentIdCard");
+    if (!container) return;
+
+    container.innerHTML = `
+      <div id="studentCard" style="
+        width:340px;
+        min-height:490px;
+        border:2px solid #123d6a;
+        border-radius:12px;
+        padding:15px;
+        margin:15px auto;
+        text-align:center;
+        background:white;
+        font-family:Arial,sans-serif;
+      ">
+        <h3 style="background:#123d6a;color:white;padding:12px;margin:0">
+          ইসলামপুর উচ্চ বিদ্যালয়
+        </h3>
+        <p><b>STUDENT ID CARD</b></p>
+        <img src="${esc(s.photoURL || "")}"
+          style="width:110px;height:120px;object-fit:cover;border:1px solid #aaa">
+        <h3>${esc(s.name)}</h3>
+        <p><b>Student ID:</b> ${esc(studentId)}</p>
+        <p><b>শ্রেণি:</b> ${esc(s.studentClass)}</p>
+        <p><b>রোল:</b> ${esc(s.roll)}</p>
+        <p><b>শিক্ষাবর্ষ:</b> ${esc(s.academicYear || "")}</p>
+        <div id="studentQR"
+          style="display:flex;justify-content:center;margin:12px"></div>
+        <p style="margin-top:20px">প্রধান শিক্ষকের স্বাক্ষর</p>
+      </div>
+    `;
+
+    if (typeof QRCode === "undefined") {
+      alert("QR Code লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+      return;
+    }
+
+    new QRCode($("studentQR"), {
+      text: studentId,
+      width: 90,
+      height: 90
+    });
+
+    container.scrollIntoView({ behavior: "smooth" });
+
+  } catch (error) {
+    alert("আইডি কার্ড সমস্যা: " + error.message);
+  }
+}
+
+$("printStudentId")?.addEventListener("click", () => {
+  const card = $("studentCard");
+
+  if (!card) return alert("আগে তালিকা থেকে আইডি কার্ড নির্বাচন করুন।");
+
+  openPrintWindow("Student ID Card", card.outerHTML);
+});
+
+// ================ TEACHERS ================
 
 $("addTeacher")?.addEventListener("click", async () => {
   const name = val("teacherName");
   const subject = val("teacherSubject");
   const email = val("teacherEmail");
 
-  if (!name || !subject) {
-    return alert("শিক্ষকের নাম ও বিষয় লিখুন।");
+  if (!name || !subject) return alert("নাম ও বিষয় লিখুন।");
+
+  try {
+    await saveData("teachers", { name, subject, email });
+
+    setVal("teacherName", "");
+    setVal("teacherSubject", "");
+    setVal("teacherEmail", "");
+
+    await loadTeachers();
+    await refreshDashboard();
+    alert("শিক্ষক সংরক্ষণ হয়েছে।");
+
+  } catch (error) {
+    alert(error.message);
   }
-
-  await saveData("teachers", { name, subject, email });
-
-  $("teacherName").value = "";
-  $("teacherSubject").value = "";
-  $("teacherEmail").value = "";
-
-  await loadTeachers();
-  await refreshDashboard();
-
-  alert("শিক্ষক যোগ হয়েছে।");
 });
 
 async function loadTeachers() {
   const teachers = await getAll("teachers");
-
   if (!$("teacherList")) return;
 
   $("teacherList").innerHTML = teachers.map(t => `
-    <div class="list-item">
-      ${esc(t.name)} | ${esc(t.subject)}
-      <button data-delete-teacher="${t.id}">মুছুন</button>
+    <div class="card">
+      ${esc(t.name)} | ${esc(t.subject)} | ${esc(t.email || "")}
+      <button class="danger" data-delete-teacher="${esc(t.id)}">মুছুন</button>
     </div>
   `).join("");
 
-  document.querySelectorAll("[data-delete-teacher]").forEach(btn => {
-    btn.onclick = async () => {
+  document.querySelectorAll("[data-delete-teacher]").forEach(button => {
+    button.onclick = async () => {
       if (confirm("শিক্ষক মুছবেন?")) {
-        await removeData("teachers", btn.dataset.deleteTeacher);
+        await removeData("teachers", button.dataset.deleteTeacher);
         await loadTeachers();
         await refreshDashboard();
       }
@@ -321,7 +451,7 @@ async function loadTeachers() {
   });
 }
 
-// ================= ATTENDANCE =================
+// ================ ATTENDANCE ================
 
 $("saveAttendance")?.addEventListener("click", async () => {
   const date = val("attendanceDate");
@@ -333,126 +463,87 @@ $("saveAttendance")?.addEventListener("click", async () => {
     return alert("সব তথ্য পূরণ করুন।");
   }
 
-  await saveData("attendance", {
-    date,
-    studentClass,
-    roll,
-    status
-  });
+  try {
+    await saveData("attendance", {
+      date,
+      studentClass,
+      roll,
+      status
+    });
 
-  await loadAttendance();
-  alert("হাজিরা সংরক্ষণ হয়েছে।");
+    await loadAttendance();
+    alert("হাজিরা সংরক্ষণ হয়েছে।");
+
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
 async function loadAttendance() {
   const records = await getAll("attendance");
-
   if (!$("attendanceList")) return;
 
   $("attendanceList").innerHTML = records.map(a => `
-    <div class="list-item">
+    <div class="card">
       ${esc(a.date)} | ${esc(a.studentClass)}
       | রোল ${esc(a.roll)} | ${esc(a.status)}
     </div>
   `).join("");
 }
 
-// ================= MONTHLY ATTENDANCE REPORT =================
+// ================ ATTENDANCE REPORT ================
 
 $("showReport")?.addEventListener("click", async () => {
   const month = val("reportMonth");
-
   if (!month) return alert("মাস নির্বাচন করুন।");
 
   const records = await getAll("attendance");
   const filtered = records.filter(a => a.date?.startsWith(month));
 
-  const present = filtered.filter(a => a.status === "present").length;
-  const absent = filtered.filter(a => a.status === "absent").length;
+  const present = filtered.filter(a => a.status === "উপস্থিত").length;
+  const absent = filtered.filter(a => a.status === "অনুপস্থিত").length;
+  const leave = filtered.filter(a => a.status === "ছুটি").length;
 
-  if ($("reportResult")) {
-    $("reportResult").innerHTML = `
-      <h3>মাসিক হাজিরা রিপোর্ট: ${esc(month)}</h3>
-      <p>মোট উপস্থিতি: ${present}</p>
-      <p>মোট অনুপস্থিতি: ${absent}</p>
-      <p>মোট রেকর্ড: ${filtered.length}</p>
-    `;
-  }
+  $("reportResult").innerHTML = `
+    <h3>মাসিক হাজিরা রিপোর্ট: ${esc(month)}</h3>
+    <p>উপস্থিত: ${present}</p>
+    <p>অনুপস্থিত: ${absent}</p>
+    <p>ছুটি: ${leave}</p>
+    <p>মোট রেকর্ড: ${filtered.length}</p>
+  `;
 });
 
 $("printReport")?.addEventListener("click", () => {
   openPrintWindow("হাজিরা রিপোর্ট", $("reportResult")?.innerHTML || "");
 });
 
-// ================= NOTICES =================
-
-$("publishNotice")?.addEventListener("click", async () => {
-  const title = val("noticeTitle");
-  const message = val("noticeText");
-
-  if (!title || !message) {
-    return alert("নোটিশের শিরোনাম ও বিবরণ লিখুন।");
-  }
-
-  await saveData("notices", { title, message });
-
-  $("noticeTitle").value = "";
-  $("noticeText").value = "";
-
-  await loadNotices();
-  await refreshDashboard();
-
-  alert("নোটিশ প্রকাশ হয়েছে।");
-});
-
-async function loadNotices() {
-  const notices = await getAll("notices");
-
-  if (!$("noticeList")) return;
-
-  $("noticeList").innerHTML = notices.map(n => `
-    <div class="list-item">
-      <h3>${esc(n.title)}</h3>
-      <p>${esc(n.message)}</p>
-      <button data-delete-notice="${n.id}">মুছুন</button>
-    </div>
-  `).join("");
-
-  document.querySelectorAll("[data-delete-notice]").forEach(btn => {
-    btn.onclick = async () => {
-      if (confirm("নোটিশ মুছবেন?")) {
-        await removeData("notices", btn.dataset.deleteNotice);
-        await loadNotices();
-        await refreshDashboard();
-      }
-    };
-  });
-}
-
-// ================= QUESTION PAPER =================
+// ================ QUESTION PAPER ================
 
 $("addQuestion")?.addEventListener("click", () => {
   const question = val("questionText");
   const marks = Number(val("questionMarks"));
 
-  if (!question || !marks || marks <= 0) {
-    return alert("প্রশ্ন ও সঠিক নম্বর লিখুন।");
+  if (!question || !Number.isFinite(marks) || marks <= 0) {
+    return alert("প্রশ্ন ও নম্বর লিখুন।");
   }
 
   questionDraft.push({
     question,
     marks,
     type: val("questionType"),
+    subQuestions: [
+      val("subA"), val("subB"), val("subC"), val("subD")
+    ],
     options: [
-      val("optionA"),
-      val("optionB"),
-      val("optionC"),
-      val("optionD")
+      val("optionA"), val("optionB"), val("optionC"), val("optionD")
     ]
   });
 
-  $("questionText").value = "";
-  $("questionMarks").value = "";
+  [
+    "questionText", "questionMarks",
+    "subA", "subB", "subC", "subD",
+    "optionA", "optionB", "optionC", "optionD"
+  ].forEach(id => setVal(id, ""));
 
   renderQuestionDraft();
 });
@@ -461,80 +552,81 @@ function renderQuestionDraft() {
   if (!$("questionDraftList")) return;
 
   $("questionDraftList").innerHTML = questionDraft.map((q, i) => `
-    <div class="list-item">
-      ${i + 1}. ${esc(q.question)}
-      (${q.marks} নম্বর)
+    <div class="card">
+      ${i + 1}. ${esc(q.question)} (${q.marks} নম্বর)
       <button data-remove-question="${i}">মুছুন</button>
     </div>
   `).join("");
 
-  document.querySelectorAll("[data-remove-question]").forEach(btn => {
-    btn.onclick = () => {
-      questionDraft.splice(Number(btn.dataset.removeQuestion), 1);
+  document.querySelectorAll("[data-remove-question]").forEach(button => {
+    button.onclick = () => {
+      questionDraft.splice(Number(button.dataset.removeQuestion), 1);
       renderQuestionDraft();
     };
   });
 }
 
 $("submitQuestionPaper")?.addEventListener("click", async () => {
-  if (!questionDraft.length) {
-    return alert("প্রথমে প্রশ্ন তৈরি করুন।");
+  if (!questionDraft.length) return alert("প্রথমে প্রশ্ন যোগ করুন।");
+
+  try {
+    await saveData("papers", {
+      examName: val("examName"),
+      studentClass: val("questionClass"),
+      subject: val("questionSubject"),
+      examDate: val("examDate"),
+      examTime: val("examTime"),
+      fullMarks: Number(val("fullMarks")),
+      questions: questionDraft,
+      status: "pending"
+    });
+
+    questionDraft = [];
+    renderQuestionDraft();
+    await loadPapers();
+    await refreshDashboard();
+
+    alert("প্রশ্নপত্র জমা হয়েছে।");
+
+  } catch (error) {
+    alert(error.message);
   }
-
-  await saveData("papers", {
-    examName: val("examName"),
-    studentClass: val("questionClass"),
-    subject: val("questionSubject"),
-    examDate: val("examDate"),
-    examTime: val("examTime"),
-    fullMarks: Number(val("fullMarks")),
-    questions: questionDraft,
-    status: "pending"
-  });
-
-  questionDraft = [];
-  renderQuestionDraft();
-
-  await loadPapers();
-  await refreshDashboard();
-
-  alert("প্রশ্নপত্র জমা হয়েছে।");
 });
 
 async function loadPapers() {
   const papers = await getAll("papers");
 
-  if ($("myPapers")) {
-    $("myPapers").innerHTML = papers.map(p => `
-      <div class="list-item">
+  if ($("myQuestionPapers")) {
+    $("myQuestionPapers").innerHTML = papers.map(p => `
+      <div class="card">
         ${esc(p.examName)} | ${esc(p.subject)}
         | ${esc(p.status)}
       </div>
     `).join("");
   }
 
-  if ($("review")) {
-    $("review").innerHTML = papers.map(p => `
-      <div class="list-item">
-        ${esc(p.examName)} | ${esc(p.subject)}
-        | ${esc(p.status)}
-        <button data-approve="${p.id}">অনুমোদন</button>
-        <button data-reject="${p.id}">বাতিল</button>
+  if ($("pendingQuestionPapers")) {
+    $("pendingQuestionPapers").innerHTML = papers.map(p => `
+      <div class="card">
+        ${esc(p.examName)} | ${esc(p.studentClass)}
+        | ${esc(p.subject)} | ${esc(p.status)}
+        <button data-approve="${esc(p.id)}">অনুমোদন</button>
+        <button class="danger" data-reject="${esc(p.id)}">বাতিল</button>
       </div>
     `).join("");
 
-    document.querySelectorAll("[data-approve]").forEach(btn => {
-      btn.onclick = async () => {
-        await updateDoc(doc(db, "papers", btn.dataset.approve), {
+    document.querySelectorAll("[data-approve]").forEach(button => {
+      button.onclick = async () => {
+        await updateDoc(doc(db, "papers", button.dataset.approve), {
           status: "approved"
         });
         await loadPapers();
       };
     });
 
-    document.querySelectorAll("[data-reject]").forEach(btn => {
-      btn.onclick = async () => {
-        await updateDoc(doc(db, "papers", btn.dataset.reject), {
+    document.querySelectorAll("[data-reject]").forEach(button => {
+      button.onclick = async () => {
+        await updateDoc(doc(db, "papers", button.dataset.reject), {
           status: "rejected"
         });
         await loadPapers();
@@ -543,9 +635,7 @@ async function loadPapers() {
   }
 }
 
-// ================= FEES =================
-
-let feeItems = [];
+// ================ FEES ================
 
 $("feeAddItem")?.addEventListener("click", () => {
   const description = prompt("ফি/খরচের নাম লিখুন:");
@@ -565,71 +655,86 @@ function renderFeeItems() {
   if (!$("feeItems")) return;
 
   $("feeItems").innerHTML = feeItems.map((item, i) => `
-    <div>${esc(item.description)}: ${item.amount} টাকা
+    <div class="fee-line">
+      <input value="${esc(item.description)}" readonly>
+      <input value="${item.amount}" readonly>
       <button data-remove-fee="${i}">মুছুন</button>
     </div>
   `).join("");
 
   const total = feeItems.reduce((sum, item) => sum + item.amount, 0);
-  say("feeGrandTotal", total);
+  setVal("feeGrandTotal", total);
 
-  document.querySelectorAll("[data-remove-fee]").forEach(btn => {
-    btn.onclick = () => {
-      feeItems.splice(Number(btn.dataset.removeFee), 1);
+  document.querySelectorAll("[data-remove-fee]").forEach(button => {
+    button.onclick = () => {
+      feeItems.splice(Number(button.dataset.removeFee), 1);
       renderFeeItems();
     };
   });
 }
 
 $("feeFindStudent")?.addEventListener("click", async () => {
-  const code = val("feeAdmissionCode");
+  try {
+    const code = val("feeAdmissionCode");
+    const students = await getAll("students");
 
-  const students = await getAll("students");
-  const student = students.find(s => s.admissionCode === code);
+    const student = students.find(s =>
+      s.admissionCode === code || s.studentId === code
+    );
 
-  if (!student) return alert("শিক্ষার্থী পাওয়া যায়নি।");
+    if (!student) return alert("শিক্ষার্থী পাওয়া যায়নি।");
 
-  say("feeStudentName", student.name);
-  say("feeClass", student.studentClass);
-  say("feeRoll", student.roll);
-  say("feeStudentId", student.id);
+    setVal("feeStudentName", student.name);
+    setVal("feeClass", student.studentClass);
+    setVal("feeRoll", student.roll);
+    setVal("feeStudentId", student.id);
+
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
 $("saveFee")?.addEventListener("click", async () => {
-  const total = feeItems.reduce((sum, item) => sum + item.amount, 0);
-  const paid = Number(val("feePaid"));
+  try {
+    const total = feeItems.reduce((sum, item) => sum + item.amount, 0);
+    const paid = Number(val("feePaid"));
 
-  if (!val("feeStudentId") || total <= 0) {
-    return alert("শিক্ষার্থী খুঁজে ফি যোগ করুন।");
+    if (!val("feeStudentId") || total <= 0) {
+      return alert("শিক্ষার্থী খুঁজে ফি যোগ করুন।");
+    }
+
+    if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+      return alert("জমার টাকা সঠিকভাবে লিখুন।");
+    }
+
+    const receipt = {
+      studentId: val("feeStudentId"),
+      studentName: val("feeStudentName"),
+      studentClass: val("feeClass"),
+      roll: val("feeRoll"),
+      items: feeItems,
+      total,
+      paid,
+      due: total - paid,
+      date: val("feeDate") || new Date().toISOString().slice(0, 10),
+      note: val("feeNote")
+    };
+
+    const result = await saveData("fees", receipt);
+    lastReceipt = { ...receipt, id: result.id };
+
+    say("feeReceipt", "রশিদ সংরক্ষণ হয়েছে: " + result.id);
+    if ($("printFeeReceipt")) $("printFeeReceipt").style.display = "inline-block";
+
+    feeItems = [];
+    renderFeeItems();
+
+    await loadFeeReport();
+    printFeeReceipt();
+
+  } catch (error) {
+    alert("ফি সংরক্ষণ সমস্যা: " + error.message);
   }
-
-  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
-    return alert("পরিশোধিত টাকার পরিমাণ ঠিক করুন।");
-  }
-
-  const receipt = {
-    studentId: val("feeStudentId"),
-    studentName: val("feeStudentName"),
-    studentClass: val("feeClass"),
-    roll: val("feeRoll"),
-    items: feeItems,
-    total,
-    paid,
-    due: total - paid,
-    date: val("feeDate") || new Date().toISOString().slice(0, 10),
-    note: val("feeNote")
-  };
-
-  const result = await saveData("fees", receipt);
-
-  lastReceipt = { ...receipt, id: result.id };
-
-  await printFeeReceipt();
-
-  feeItems = [];
-  renderFeeItems();
-
-  await loadFeeReport();
 });
 
 function printFeeReceipt() {
@@ -637,7 +742,7 @@ function printFeeReceipt() {
 
   const r = lastReceipt;
 
-  openPrintWindow("ফি রশিদ", `
+  const receiptHTML = `
     <h1>ইসলামপুর উচ্চ বিদ্যালয়</h1>
     <h2>ফি আদায়ের রশিদ</h2>
     <p>রশিদ নম্বর: ${esc(r.id)}</p>
@@ -653,22 +758,26 @@ function printFeeReceipt() {
       <tr><td>বাকি</td><td>${r.due}</td></tr>
     </table>
     <p>তারিখ: ${esc(r.date)}</p>
-  `);
+  `;
+
+  openPrintWindow("ফি রশিদ", receiptHTML);
 }
 
 $("printFeeReceipt")?.addEventListener("click", printFeeReceipt);
 
+// ================ FEE REPORT ================
+
 async function loadFeeReport() {
   const fees = await getAll("fees");
-
   const month = val("feeReportMonth");
+
   const filtered = month
     ? fees.filter(f => f.date?.startsWith(month))
     : fees;
 
-  const total = filtered.reduce((s, f) => s + f.total, 0);
-  const paid = filtered.reduce((s, f) => s + f.paid, 0);
-  const due = filtered.reduce((s, f) => s + f.due, 0);
+  const total = filtered.reduce((s, f) => s + Number(f.total || 0), 0);
+  const paid = filtered.reduce((s, f) => s + Number(f.paid || 0), 0);
+  const due = filtered.reduce((s, f) => s + Number(f.due || 0), 0);
 
   say("feeReportTotal", total);
   say("feeReportPaid", paid);
@@ -676,9 +785,11 @@ async function loadFeeReport() {
 
   if ($("feeReportResult")) {
     $("feeReportResult").innerHTML = filtered.map(f => `
-      <div class="list-item">
+      <div class="card">
         ${esc(f.studentName)} | রোল ${esc(f.roll)}
-        | মোট ${f.total} | জমা ${f.paid} | বাকি ${f.due}
+        | মোট ${Number(f.total || 0)}
+        | জমা ${Number(f.paid || 0)}
+        | বাকি ${Number(f.due || 0)}
       </div>
     `).join("");
   }
@@ -687,17 +798,61 @@ async function loadFeeReport() {
 $("showFeeReport")?.addEventListener("click", loadFeeReport);
 
 $("printFeeReport")?.addEventListener("click", () => {
-  openPrintWindow(
-    "ফি রিপোর্ট",
-    $("feeReportResult")?.innerHTML || ""
-  );
+  openPrintWindow("ফি রিপোর্ট", $("feeReportResult")?.innerHTML || "");
 });
 
-// ================= EXAM RESULTS =================
+// ================ NOTICES ================
 
-// Grading policy: confirm with school before official use.
+$("publishNotice")?.addEventListener("click", async () => {
+  const title = val("noticeTitle");
+  const message = val("noticeText");
+
+  if (!title || !message) return alert("শিরোনাম ও বিবরণ লিখুন।");
+
+  try {
+    await saveData("notices", { title, message });
+
+    setVal("noticeTitle", "");
+    setVal("noticeText", "");
+
+    await loadNotices();
+    await refreshDashboard();
+
+    alert("নোটিশ প্রকাশ হয়েছে.");
+
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function loadNotices() {
+  const notices = await getAll("notices");
+  if (!$("noticeList")) return;
+
+  $("noticeList").innerHTML = notices.map(n => `
+    <div class="card">
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.message)}</p>
+      <button class="danger" data-delete-notice="${esc(n.id)}">মুছুন</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-delete-notice]").forEach(button => {
+    button.onclick = async () => {
+      if (confirm("নোটিশ মুছবেন?")) {
+        await removeData("notices", button.dataset.deleteNotice);
+        await loadNotices();
+        await refreshDashboard();
+      }
+    };
+  });
+}
+
+// ================ RESULTS ================
+
+// এই গ্রেডিং নিয়মটি উদাহরণ। স্কুলের অনুমোদিত নিয়ম অনুযায়ী যাচাই করতে হবে।
 function calculateGrade(mark, fullMarks) {
-  const percentage = (mark / fullMarks) * 100;
+  const percentage = mark / fullMarks * 100;
 
   if (percentage >= 80) return { grade: "A+", point: 5 };
   if (percentage >= 70) return { grade: "A", point: 4 };
@@ -724,7 +879,6 @@ function addResultSubjectRow() {
   `;
 
   row.querySelector(".remove-result-subject").onclick = () => row.remove();
-
   container.appendChild(row);
 }
 
@@ -765,19 +919,16 @@ $("saveStudentResult")?.addEventListener("click", async () => {
         s.obtained < 0 ||
         s.obtained > s.fullMarks
       ) {
-        return alert("প্রতিটি বিষয়ের নাম ও নম্বর সঠিকভাবে পূরণ করুন।");
+        return alert("বিষয়ের নাম ও নম্বর সঠিকভাবে পূরণ করুন।");
       }
     }
 
     const totalFull = subjects.reduce((sum, s) => sum + s.fullMarks, 0);
     const totalObtained = subjects.reduce((sum, s) => sum + s.obtained, 0);
     const percentage = totalObtained / totalFull * 100;
-
-    const grades = subjects.map(s =>
-      calculateGrade(s.obtained, s.fullMarks)
-    );
-
+    const grades = subjects.map(s => calculateGrade(s.obtained, s.fullMarks));
     const failed = grades.some(g => g.point === 0);
+
     const gpa = failed
       ? 0
       : grades.reduce((sum, g) => sum + g.point, 0) / grades.length;
@@ -816,14 +967,14 @@ $("saveStudentResult")?.addEventListener("click", async () => {
     }
 
     say("resultAdminMessage", "ফলাফল প্রকাশ হয়েছে।");
-    alert("ফলাফল সফলভাবে প্রকাশ হয়েছে।");
+    alert("ফলাফল প্রকাশ হয়েছে।");
 
   } catch (error) {
     alert("ফলাফল সংরক্ষণ সমস্যা: " + error.message);
   }
 });
 
-// ================= PUBLIC RESULT SEARCH =================
+// ================ PUBLIC RESULT SEARCH ================
 
 $("searchPublicResult")?.addEventListener("click", async () => {
   try {
@@ -849,7 +1000,7 @@ $("searchPublicResult")?.addEventListener("click", async () => {
 
     if (snapshot.empty) {
       $("publicResultView").innerHTML =
-        "<p>কোনো ফলাফল পাওয়া যায়নি। তথ্য আবার যাচাই করুন।</p>";
+        "<p>ফলাফল পাওয়া যায়নি। তথ্য যাচাই করুন।</p>";
       return;
     }
 
@@ -858,10 +1009,10 @@ $("searchPublicResult")?.addEventListener("click", async () => {
     const markup = `
       <div id="resultMarksheet">
         <h1>ইসলামপুর উচ্চ বিদ্যালয়</h1>
-        <h2>পরীক্ষার ফলাফল</h2>
+        <h2>পরীক্ষার মার্কশিট</h2>
         <p>পরীক্ষা: ${esc(r.examName)}</p>
         <p>শিক্ষাবর্ষ: ${esc(r.year)}</p>
-        <p>শিক্ষার্থীর নাম: ${esc(r.studentName)}</p>
+        <p>নাম: ${esc(r.studentName)}</p>
         <p>শ্রেণি: ${esc(r.studentClass)} | রোল: ${esc(r.roll)}</p>
 
         <table>
@@ -895,7 +1046,6 @@ $("searchPublicResult")?.addEventListener("click", async () => {
         <h3>GPA: ${r.gpa}</h3>
         <h3>ফলাফল: ${esc(r.grade)}</h3>
       </div>
-
       <button id="printStudentMarksheet">মার্কশিট প্রিন্ট / PDF</button>
     `;
 
@@ -910,7 +1060,5 @@ $("searchPublicResult")?.addEventListener("click", async () => {
       "ফলাফল দেখাতে সমস্যা: " + error.message;
   }
 });
-
-// ================= END =================
 
 console.log("ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার চালু হয়েছে।");
