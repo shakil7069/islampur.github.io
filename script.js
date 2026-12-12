@@ -13,6 +13,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
   deleteDoc,
   doc,
   updateDoc,
@@ -57,6 +58,8 @@ function escapeHTML(text) {
   })[c]);
 }
 
+/* FIRESTORE HELPERS */
+
 async function getAll(name) {
   const snapshot = await getDocs(collection(db, name));
   return snapshot.docs.map(d => ({
@@ -91,19 +94,24 @@ function showPage(id) {
 $("loginForm")?.addEventListener("submit", async e => {
   e.preventDefault();
 
+  const email = value("email");
+  const password = value("password");
+
+  if (!email || !password) {
+    $("loginMessage").textContent = "ইমেইল ও পাসওয়ার্ড লিখুন।";
+    return;
+  }
+
   $("loginBtn").disabled = true;
   $("loginMessage").textContent = "লগইন হচ্ছে...";
 
   try {
-    await signInWithEmailAndPassword(
-      auth,
-      value("email"),
-      value("password")
-    );
-    $("loginMessage").textContent = "";
+    await signInWithEmailAndPassword(auth, email, password);
+    $("loginMessage").textContent = "লগইন সফল। Admin যাচাই হচ্ছে...";
   } catch (error) {
+    console.error("Login Error:", error);
     $("loginMessage").textContent =
-      "লগইন সমস্যা: " + error.message;
+      "লগইন সমস্যা: " + error.code + " - " + error.message;
   } finally {
     $("loginBtn").disabled = false;
   }
@@ -117,6 +125,8 @@ $("logoutBtn")?.addEventListener("click", async () => {
   }
 });
 
+/* ADMIN AUTH CHECK */
+
 onAuthStateChanged(auth, async user => {
   currentUser = user;
 
@@ -127,13 +137,25 @@ onAuthStateChanged(auth, async user => {
   }
 
   try {
-    // Verify admin role using Firestore profile
-    const profile = await getDocs(collection(db, "users"));
-    const adminProfile = profile.docs.find(d => d.id === user.uid);
+    // শুধু লগইন করা Admin-এর Document পড়বে
+    const adminRef = doc(db, "users", user.uid);
+    const adminSnap = await getDoc(adminRef);
 
-    if (!adminProfile || adminProfile.data().role !== "admin") {
+    if (!adminSnap.exists()) {
+      $("loginPage").style.display = "block";
+      $("appShell").style.display = "none";
       await signOut(auth);
-      msg("এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।");
+      msg("Admin Document পাওয়া যায়নি। Firestore-এর users কালেকশন পরীক্ষা করুন।");
+      return;
+    }
+
+    const adminData = adminSnap.data();
+
+    if (adminData.role !== "admin") {
+      $("loginPage").style.display = "block";
+      $("appShell").style.display = "none";
+      await signOut(auth);
+      msg("এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয়।");
       return;
     }
 
@@ -144,11 +166,16 @@ onAuthStateChanged(auth, async user => {
     await refreshAll();
 
   } catch (error) {
+    console.error("Admin Verification Error:", error);
+
     $("loginPage").style.display = "block";
     $("appShell").style.display = "none";
-    msg("অ্যাডমিন যাচাই করা যায়নি: " + error.message);
+
+    msg("Admin যাচাই সমস্যা: " + error.code + " - " + error.message);
   }
 });
+
+/* REFRESH ALL */
 
 async function refreshAll() {
   await Promise.all([
@@ -187,8 +214,9 @@ async function loadDashboard() {
     $("teacherCount").textContent = teachers.length;
     $("noticeCount").textContent = notices.length;
     $("paperCount").textContent = papers.length;
+
   } catch (error) {
-    console.error(error);
+    console.error("Dashboard Error:", error);
   }
 }
 
@@ -211,7 +239,9 @@ $("addStudent")?.addEventListener("click", async () => {
 
     await loadStudents();
     await loadDashboard();
+
     msg("শিক্ষার্থী সংরক্ষণ হয়েছে।");
+
   } catch (error) {
     msg("সমস্যা: " + error.message);
   }
@@ -235,6 +265,7 @@ async function loadStudents() {
 
       button.onclick = async () => {
         if (!confirm("শিক্ষার্থী মুছবেন?")) return;
+
         try {
           await removeData("students", s.id);
           await loadStudents();
@@ -247,6 +278,7 @@ async function loadStudents() {
       div.appendChild(button);
       area.appendChild(div);
     });
+
   } catch (error) {
     $("studentList").textContent = error.message;
   }
@@ -271,7 +303,9 @@ $("addTeacher")?.addEventListener("click", async () => {
 
     await loadTeachers();
     await loadDashboard();
+
     msg("শিক্ষক সংরক্ষণ হয়েছে।");
+
   } catch (error) {
     msg(error.message);
   }
@@ -297,6 +331,7 @@ async function loadTeachers() {
 
       button.onclick = async () => {
         if (!confirm("শিক্ষক মুছবেন?")) return;
+
         try {
           await removeData("teachers", t.id);
           await loadTeachers();
@@ -309,6 +344,7 @@ async function loadTeachers() {
       div.append(info, button);
       area.appendChild(div);
     });
+
   } catch (error) {
     $("teacherList").textContent = error.message;
   }
@@ -316,8 +352,10 @@ async function loadTeachers() {
 
 /* ATTENDANCE */
 
-$("attendanceDate").value =
-  new Date().toISOString().slice(0, 10);
+if ($("attendanceDate")) {
+  $("attendanceDate").value =
+    new Date().toISOString().slice(0, 10);
+}
 
 $("saveAttendance")?.addEventListener("click", async () => {
   const date = value("attendanceDate");
@@ -330,8 +368,8 @@ $("saveAttendance")?.addEventListener("click", async () => {
   }
 
   try {
-    // Prevent duplicate attendance for same date/class/roll
     const records = await getAll("attendance");
+
     const exists = records.some(r =>
       r.date === date &&
       r.studentClass === studentClass &&
@@ -339,7 +377,7 @@ $("saveAttendance")?.addEventListener("click", async () => {
     );
 
     if (exists) {
-      return msg("এই শিক্ষার্থীর আজকের হাজিরা আগে সংরক্ষণ করা হয়েছে।");
+      return msg("এই শিক্ষার্থীর এই তারিখের হাজিরা আগে সংরক্ষণ করা হয়েছে।");
     }
 
     await saveData("attendance", {
@@ -350,8 +388,10 @@ $("saveAttendance")?.addEventListener("click", async () => {
     });
 
     $("attendanceRoll").value = "";
+
     await loadAttendance();
     msg("হাজিরা সংরক্ষণ হয়েছে।");
+
   } catch (error) {
     msg("হাজিরা সংরক্ষণ হয়নি: " + error.message);
   }
@@ -363,7 +403,9 @@ async function loadAttendance() {
     const area = $("attendanceList");
     area.innerHTML = "";
 
-    records.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    records.sort((a, b) =>
+      (b.date || "").localeCompare(a.date || "")
+    );
 
     records.forEach(r => {
       const div = document.createElement("div");
@@ -373,6 +415,7 @@ async function loadAttendance() {
 
       area.appendChild(div);
     });
+
   } catch (error) {
     $("attendanceList").textContent = error.message;
   }
@@ -382,10 +425,12 @@ async function loadAttendance() {
 
 $("showReport")?.addEventListener("click", async () => {
   const month = value("reportMonth");
+
   if (!month) return msg("মাস নির্বাচন করুন।");
 
   try {
     const records = await getAll("attendance");
+
     const filtered = records.filter(r =>
       String(r.date || "").startsWith(month)
     );
@@ -399,6 +444,7 @@ $("showReport")?.addEventListener("click", async () => {
     }
 
     const table = document.createElement("table");
+
     table.innerHTML = `
       <thead>
         <tr>
@@ -418,26 +464,29 @@ $("showReport")?.addEventListener("click", async () => {
 
     filtered.forEach(r => {
       const tr = document.createElement("tr");
+
       [r.date, r.studentClass, r.roll, r.status].forEach(v => {
         const td = document.createElement("td");
         td.textContent = v || "";
         tr.appendChild(td);
       });
+
       tbody.appendChild(tr);
     });
 
     table.appendChild(tbody);
     area.appendChild(table);
 
-    const summary = document.createElement("p");
     const present = filtered.filter(r => r.status === "উপস্থিত").length;
     const absent = filtered.filter(r => r.status === "অনুপস্থিত").length;
     const leave = filtered.filter(r => r.status === "ছুটি").length;
 
+    const summary = document.createElement("p");
     summary.textContent =
       `মোট: ${filtered.length} | উপস্থিত: ${present} | অনুপস্থিত: ${absent} | ছুটি: ${leave}`;
 
     area.prepend(summary);
+
   } catch (error) {
     msg("রিপোর্ট লোড হয়নি: " + error.message);
   }
@@ -445,12 +494,12 @@ $("showReport")?.addEventListener("click", async () => {
 
 $("printReport")?.addEventListener("click", () => {
   const area = $("reportResult");
-  if (!area.innerHTML.trim()) return msg("আগে রিপোর্ট দেখুন।");
 
-  openPrintWindow(
-    "মাসিক হাজিরা রিপোর্ট",
-    area.innerHTML
-  );
+  if (!area.innerHTML.trim()) {
+    return msg("আগে রিপোর্ট দেখুন।");
+  }
+
+  openPrintWindow("মাসিক হাজিরা রিপোর্ট", area.innerHTML);
 });
 
 /* NOTICES */
@@ -471,7 +520,9 @@ $("publishNotice")?.addEventListener("click", async () => {
 
     await loadNotices();
     await loadDashboard();
+
     msg("নোটিশ প্রকাশ হয়েছে।");
+
   } catch (error) {
     msg(error.message);
   }
@@ -499,6 +550,7 @@ async function loadNotices() {
 
       button.onclick = async () => {
         if (!confirm("নোটিশ মুছবেন?")) return;
+
         try {
           await removeData("notices", n.id);
           await loadNotices();
@@ -511,6 +563,7 @@ async function loadNotices() {
       div.append(h, p, button);
       area.appendChild(div);
     });
+
   } catch (error) {
     $("noticeList").textContent = error.message;
   }
@@ -526,7 +579,9 @@ function totalQuestionMarks() {
 
 function updateQuestionTotal() {
   const area = $("questionDraftList");
-  let total = document.getElementById("draftTotal");
+  if (!area) return;
+
+  let total = $("draftTotal");
 
   if (!total) {
     total = document.createElement("p");
@@ -545,20 +600,22 @@ $("addQuestion")?.addEventListener("click", () => {
   const text = value("questionText");
   const marks = Number(value("questionMarks"));
 
-  if (!text) return msg("প্রশ্ন অথবা উদ্দীপক লিখুন।");
+  if (!text) return msg("প্রশ্ন অথবা উদ্দীপক লিখুন.");
   if (!marks || marks < 1) return msg("প্রশ্নের নম্বর ১ বা তার বেশি দিন।");
 
   const question = {
     type: value("questionType"),
     text,
     marks,
-    subquestions: ["subA", "subB", "subC", "subD"].map(value),
-    options: ["optionA", "optionB", "optionC", "optionD"].map(value)
+    subquestions: ["subA", "subB", "subC", "subD"].map(id => value(id)),
+    options: ["optionA", "optionB", "optionC", "optionD"].map(id => value(id))
   };
 
   questionDraft.push(question);
+
   clearQuestionForm();
   renderQuestionDraft();
+
   msg("প্রশ্ন যোগ হয়েছে।");
 });
 
@@ -574,6 +631,8 @@ function clearQuestionForm() {
 
 function renderQuestionDraft() {
   const area = $("questionDraftList");
+  if (!area) return;
+
   area.innerHTML = "";
 
   questionDraft.forEach((q, index) => {
@@ -585,10 +644,12 @@ function renderQuestionDraft() {
 
     const p = document.createElement("p");
     p.textContent = q.text;
+
     div.append(h, p);
 
     q.subquestions.forEach((item, i) => {
       if (!item) return;
+
       const line = document.createElement("p");
       line.textContent = ["ক)", "খ)", "গ)", "ঘ)"][i] + " " + item;
       div.appendChild(line);
@@ -596,6 +657,7 @@ function renderQuestionDraft() {
 
     q.options.forEach((item, i) => {
       if (!item) return;
+
       const line = document.createElement("p");
       line.textContent = ["ক)", "খ)", "গ)", "ঘ)"][i] + " " + item;
       div.appendChild(line);
@@ -638,6 +700,7 @@ function renderQuestionDraft() {
     up.onclick = () => {
       [questionDraft[index - 1], questionDraft[index]] =
         [questionDraft[index], questionDraft[index - 1]];
+
       renderQuestionDraft();
     };
 
@@ -648,6 +711,7 @@ function renderQuestionDraft() {
     down.onclick = () => {
       [questionDraft[index + 1], questionDraft[index]] =
         [questionDraft[index], questionDraft[index + 1]];
+
       renderQuestionDraft();
     };
 
@@ -656,7 +720,7 @@ function renderQuestionDraft() {
   });
 
   updateQuestionTotal();
-});
+}
 
 /* SAVE QUESTION PAPER */
 
@@ -703,8 +767,10 @@ $("submitQuestionPaper")?.addEventListener("click", async () => {
         doc(db, "questionPapers", editingPaperId),
         paperData
       );
+
       editingPaperId = null;
       msg("প্রশ্নপত্র আপডেট হয়েছে।");
+
     } else {
       await saveData("questionPapers", paperData);
       msg("প্রশ্নপত্র সংরক্ষণ ও জমা হয়েছে।");
@@ -716,11 +782,14 @@ $("submitQuestionPaper")?.addEventListener("click", async () => {
     [
       "examName", "questionClass", "questionSubject",
       "examDate", "examTime", "fullMarks"
-    ].forEach(id => $(id).value = "");
+    ].forEach(id => {
+      if ($(id)) $(id).value = "";
+    });
 
     await loadMyPapers();
     await loadReviewPapers();
     await loadDashboard();
+
   } catch (error) {
     msg("প্রশ্নপত্র সংরক্ষণ হয়নি: " + error.message);
   }
@@ -731,7 +800,11 @@ $("submitQuestionPaper")?.addEventListener("click", async () => {
 async function loadMyPapers() {
   try {
     const papers = await getAll("questionPapers");
-    const mine = papers.filter(p => p.createdBy === currentUser.uid);
+
+    const mine = papers.filter(p =>
+      p.createdBy === currentUser.uid
+    );
+
     const area = $("myQuestionPapers");
     area.innerHTML = "";
 
@@ -771,6 +844,7 @@ async function loadMyPapers() {
         }));
 
         editingPaperId = paper.id;
+
         renderQuestionDraft();
         showPage("questions");
         window.scrollTo(0, 0);
@@ -786,6 +860,7 @@ async function loadMyPapers() {
 
       remove.onclick = async () => {
         if (!confirm("প্রশ্নপত্র মুছবেন?")) return;
+
         try {
           await removeData("questionPapers", paper.id);
           await loadMyPapers();
@@ -799,6 +874,7 @@ async function loadMyPapers() {
       div.append(h, status, edit, print, remove);
       area.appendChild(div);
     });
+
   } catch (error) {
     $("myQuestionPapers").textContent = error.message;
   }
@@ -835,6 +911,7 @@ async function loadReviewPapers() {
 
         approve.onclick = async () => {
           if (!confirm("প্রশ্নপত্র অনুমোদন করবেন?")) return;
+
           try {
             await updateDoc(
               doc(db, "questionPapers", paper.id),
@@ -848,7 +925,9 @@ async function loadReviewPapers() {
             await loadReviewPapers();
             await loadMyPapers();
             await loadDashboard();
-            msg("প্রশ্নপত্র অনুমোদিত হয়েছে।");
+
+            msg("প্রশ্নপত্র অনুমোদিত হয়েছে.");
+
           } catch (e) {
             msg(e.message);
           }
@@ -860,13 +939,16 @@ async function loadReviewPapers() {
 
         reject.onclick = async () => {
           if (!confirm("প্রত্যাখ্যান করবেন?")) return;
+
           try {
             await updateDoc(
               doc(db, "questionPapers", paper.id),
               { status: "rejected" }
             );
+
             await loadReviewPapers();
             await loadMyPapers();
+
           } catch (e) {
             msg(e.message);
           }
@@ -877,6 +959,7 @@ async function loadReviewPapers() {
 
       area.appendChild(div);
     });
+
   } catch (error) {
     $("pendingQuestionPapers").textContent = error.message;
   }
@@ -890,11 +973,15 @@ function printPaper(paper) {
 
   const questionHTML = questions.map((q, i) => {
     const subs = (q.subquestions || []).map((item, j) =>
-      item ? `<p>${["ক)", "খ)", "গ)", "ঘ)"][j]} ${escapeHTML(item)}</p>` : ""
+      item
+        ? `<p>${["ক)", "খ)", "গ)", "ঘ)"][j]} ${escapeHTML(item)}</p>`
+        : ""
     ).join("");
 
     const options = (q.options || []).map((item, j) =>
-      item ? `<span>${["ক)", "খ)", "গ)", "ঘ)"][j]} ${escapeHTML(item)}</span>` : ""
+      item
+        ? `<span>${["ক)", "খ)", "গ)", "ঘ)"][j]} ${escapeHTML(item)}</span>`
+        : ""
     ).join(" &nbsp;&nbsp; ");
 
     return `
@@ -910,6 +997,7 @@ function printPaper(paper) {
   }).join("");
 
   const win = window.open("", "_blank");
+
   if (!win) return msg("ব্রাউজারের Pop-up অনুমতি দিন।");
 
   win.document.write(`
@@ -922,33 +1010,65 @@ function printPaper(paper) {
         @page { size:A4; margin:12mm; }
         body {
           font-family:"Noto Sans Bengali","Nirmala UI",Arial,sans-serif;
-          color:#000; font-size:13px; line-height:1.5;
+          color:#000;
+          font-size:13px;
+          line-height:1.5;
         }
-        .heading { text-align:center; border-bottom:1px solid #000; padding-bottom:9px; }
-        .info { display:flex; justify-content:space-between; gap:12px; margin-top:7px; flex-wrap:wrap; }
-        .question { margin:13px 0; break-inside:avoid; }
-        .qhead { display:flex; justify-content:space-between; gap:12px; }
-        .question p { margin:5px 0 5px 20px; }
-        .options { margin:6px 0 0 20px; display:flex; gap:16px; flex-wrap:wrap; }
-        @media print { body { print-color-adjust:exact; } }
+        .heading {
+          text-align:center;
+          border-bottom:1px solid #000;
+          padding-bottom:9px;
+        }
+        .info {
+          display:flex;
+          justify-content:space-between;
+          gap:12px;
+          margin-top:7px;
+          flex-wrap:wrap;
+        }
+        .question {
+          margin:13px 0;
+          break-inside:avoid;
+        }
+        .qhead {
+          display:flex;
+          justify-content:space-between;
+          gap:12px;
+        }
+        .question p {
+          margin:5px 0 5px 20px;
+        }
+        .options {
+          margin:6px 0 0 20px;
+          display:flex;
+          gap:16px;
+          flex-wrap:wrap;
+        }
+        @media print {
+          body { print-color-adjust:exact; }
+        }
       </style>
     </head>
     <body>
       <div class="heading">
         <h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
         <h3>${escapeHTML(paper.examName || "পরীক্ষা")}</h3>
+
         <div class="info">
           <span>শ্রেণি: ${escapeHTML(paper.studentClass || "")}</span>
           <span>বিষয়: ${escapeHTML(paper.subject || "")}</span>
           <span>তারিখ: ${escapeHTML(paper.examDate || "")}</span>
         </div>
+
         <div class="info">
           <span>সময়: ${escapeHTML(paper.examTime || "")}</span>
           <span>পূর্ণমান: ${Number(paper.fullMarks) || 0}</span>
           <span>প্রশ্নের নম্বর: ${Number(paper.totalQuestionMarks) || questions.reduce((s,q)=>s+(Number(q.marks)||0),0)}</span>
         </div>
       </div>
+
       ${questionHTML}
+
       <script>
         window.onload = () => window.print();
       <\/script>
@@ -963,6 +1083,7 @@ function printPaper(paper) {
 
 function openPrintWindow(title, content) {
   const win = window.open("", "_blank");
+
   if (!win) return msg("ব্রাউজারের Pop-up অনুমতি দিন।");
 
   win.document.write(`
@@ -973,15 +1094,24 @@ function openPrintWindow(title, content) {
       <title>${escapeHTML(title)}</title>
       <style>
         @page { size:A4; margin:12mm; }
-        body { font-family:"Noto Sans Bengali","Nirmala UI",Arial,sans-serif; }
-        table { border-collapse:collapse; width:100%; }
-        th,td { border:1px solid #555; padding:7px; }
+        body {
+          font-family:"Noto Sans Bengali","Nirmala UI",Arial,sans-serif;
+        }
+        table {
+          border-collapse:collapse;
+          width:100%;
+        }
+        th,td {
+          border:1px solid #555;
+          padding:7px;
+        }
       </style>
     </head>
     <body>
       <h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
       <h3>${escapeHTML(title)}</h3>
       ${content}
+
       <script>
         window.onload = () => window.print();
       <\/script>
