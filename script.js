@@ -1,66 +1,916 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, deleteDoc, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  getDoc,
+  deleteDoc,
+  doc,
+  updateDoc,
+  query,
+  where,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// ================= FIREBASE CONFIG =================
 
 const firebaseConfig = {
- apiKey:"AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
- authDomain:"islampur-school-management.firebaseapp.com",
- databaseURL:"https://islampur-school-management-default-rtdb.asia-southeast1.firebasedatabase.app",
- projectId:"islampur-school-management",
- storageBucket:"islampur-school-management.firebasestorage.app",
- messagingSenderId:"333169724117",
- appId:"1:333169724117:web:38de197622db607040f05c",
- measurementId:"G-CYFVXT35ZF"
+  apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
+  authDomain: "islampur-school-management.firebaseapp.com",
+  databaseURL: "https://islampur-school-management-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "islampur-school-management",
+  storageBucket: "islampur-school-management.firebasestorage.app",
+  messagingSenderId: "333169724117",
+  appId: "1:333169724117:web:38de197622db607040f05c",
+  measurementId: "G-CYFVXT35ZF"
 };
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
-let currentUser=null, questionDraft=[], editingPaperId=null, lastReceipt=null;
-const $=id=>document.getElementById(id), val=id=>$(id)?.value?.trim()||"";
-const say=t=>alert(t);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function getAll(name){const s=await getDocs(collection(db,name));return s.docs.map(d=>({...d.data(),id:d.id}));}
-async function saveData(name,data){if(!currentUser)throw Error("লগইন প্রয়োজন");return addDoc(collection(db,name),{...data,createdBy:currentUser.uid,createdAt:serverTimestamp()});}
-async function removeData(name,id){return deleteDoc(doc(db,name,id));}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id)?.classList.add("active");}
-function openPrintWindow(title,content){const w=window.open("","_blank");if(!w)return say("ব্রাউজারের Pop-up অনুমতি দিন।");w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:12mm}body{font-family:"Noto Sans Bengali","Nirmala UI",Arial;font-size:13px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:7px}</style><body><h2>ইসলামপুর উচ্চ বিদ্যালয়</h2><h3>${esc(title)}</h3>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMessage").textContent="লগইন হচ্ছে...";try{await signInWithEmailAndPassword(auth,val("email"),val("password"));}catch(err){$("loginMessage").textContent="লগইন সমস্যা: "+err.code+" - "+err.message;}finally{$("loginBtn").disabled=false;}});
-$("logoutBtn").onclick=()=>signOut(auth).catch(e=>say(e.message));
-onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){$("loginPage").style.display="block";$("appShell").style.display="none";return;}try{const a=await getDoc(doc(db,"users",user.uid));if(!a.exists()||a.data().role!=="admin"){await signOut(auth);say("এই অ্যাকাউন্টটি Admin হিসেবে অনুমোদিত নয় অথবা users ডকুমেন্ট নেই।");return;}$("loginPage").style.display="none";$("appShell").style.display="block";$("userInfo").textContent=user.email||"";await refreshAll();}catch(e){say("Admin যাচাই সমস্যা: "+e.code+" - "+e.message);}});
-document.querySelectorAll("nav button[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-async function refreshAll(){await Promise.all([loadDashboard(),loadStudents(),loadTeachers(),loadAttendance(),loadNotices(),loadMyPapers(),loadReviewPapers(),loadFeeReport(false)]);}
-async function loadDashboard(){try{const [s,t,n,p]=await Promise.all(["students","teachers","notices","questionPapers"].map(getAll));$("studentCount").textContent=s.length;$("teacherCount").textContent=t.length;$("noticeCount").textContent=n.length;$("paperCount").textContent=p.length;}catch(e){console.error(e);}}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-$("addStudent").onclick=async()=>{const name=val("studentName"),roll=val("studentRoll"),studentClass=val("studentClass");if(!name||!roll||!studentClass)return say("শিক্ষার্থীর সব তথ্য লিখুন।");try{const ref=await addDoc(collection(db,"students"),{name,roll,studentClass,createdBy:currentUser.uid,createdAt:serverTimestamp()});const admissionCode=`ISH-${new Date().getFullYear()}-${ref.id.toUpperCase()}`;await updateDoc(ref,{admissionCode});["studentName","studentRoll","studentClass"].forEach(id=>$(id).value="");await loadStudents();await loadDashboard();say("শিক্ষার্থী সংরক্ষণ হয়েছে। ভর্তি কোড: "+admissionCode);}catch(e){say("সমস্যা: "+e.message);}};
-async function loadStudents(){try{const list=await getAll("students");$("studentList").innerHTML="";list.forEach(s=>{const d=document.createElement("div");d.className="card";d.textContent=`${s.name} | রোল: ${s.roll} | শ্রেণি: ${s.studentClass} | ভর্তি কোড: ${s.admissionCode||"পুরোনো শিক্ষার্থী"}`;const b=document.createElement("button");b.className="danger";b.textContent="মুছুন";b.onclick=async()=>{if(confirm("শিক্ষার্থী মুছবেন?")){await removeData("students",s.id);await loadStudents();await loadDashboard();}};d.append(b);$("studentList").append(d);});}catch(e){$("studentList").textContent=e.message;}}
-$("addTeacher").onclick=async()=>{const name=val("teacherName"),subject=val("teacherSubject"),email=val("teacherEmail");if(!name||!subject)return say("শিক্ষকের নাম ও বিষয় লিখুন।");try{await saveData("teachers",{name,subject,email});["teacherName","teacherSubject","teacherEmail"].forEach(i=>$(i).value="");await loadTeachers();await loadDashboard();say("শিক্ষক সংরক্ষণ হয়েছে।");}catch(e){say(e.message);}};
-async function loadTeachers(){try{$("teacherList").innerHTML="";(await getAll("teachers")).forEach(t=>{const d=document.createElement("div");d.className="card";d.textContent=`${t.name} | ${t.subject} | ${t.email||""}`;const b=document.createElement("button");b.className="danger";b.textContent="মুছুন";b.onclick=async()=>{if(confirm("শিক্ষক মুছবেন?")){await removeData("teachers",t.id);loadTeachers();loadDashboard();}};d.append(b);$("teacherList").append(d);});}catch(e){$("teacherList").textContent=e.message;}}
-$("attendanceDate").value=new Date().toISOString().slice(0,10);
-$("saveAttendance").onclick=async()=>{const date=val("attendanceDate"),studentClass=val("attendanceClass"),roll=val("attendanceRoll"),status=val("attendanceStatus");if(!date||!studentClass||!roll)return say("তারিখ, শ্রেণি ও রোল লিখুন।");try{const all=await getAll("attendance");if(all.some(r=>r.date===date&&r.studentClass===studentClass&&r.roll===roll))return say("এই তারিখে হাজিরা আগে দেওয়া হয়েছে।");await saveData("attendance",{date,studentClass,roll,status});$("attendanceRoll").value="";await loadAttendance();say("হাজিরা সংরক্ষণ হয়েছে।");}catch(e){say(e.message);}};
-async function loadAttendance(){try{$("attendanceList").innerHTML="";(await getAll("attendance")).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>{const d=document.createElement("div");d.className="card";d.textContent=`${r.date} | ${r.studentClass} | রোল ${r.roll} | ${r.status}`;$("attendanceList").append(d);});}catch(e){$("attendanceList").textContent=e.message;}}
-$("showReport").onclick=async()=>{const m=val("reportMonth");if(!m)return say("মাস নির্বাচন করুন।");const rows=(await getAll("attendance")).filter(r=>(r.date||"").startsWith(m));let h=`<table><tr><th>তারিখ</th><th>শ্রেণি</th><th>রোল</th><th>অবস্থা</th></tr>`;rows.forEach(r=>h+=`<tr><td>${esc(r.date)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.roll)}</td><td>${esc(r.status)}</td></tr>`);h+="</table>";const p=rows.filter(x=>x.status==="উপস্থিত").length,a=rows.filter(x=>x.status==="অনুপস্থিত").length,l=rows.filter(x=>x.status==="ছুটি").length;$("reportResult").innerHTML=`<p>মোট ${rows.length} | উপস্থিত ${p} | অনুপস্থিত ${a} | ছুটি ${l}</p>${rows.length?h:"এই মাসে তথ্য নেই"}`;};
-$("printReport").onclick=()=>{if(!$("reportResult").innerHTML.trim())return say("আগে রিপোর্ট দেখুন।");openPrintWindow("মাসিক হাজিরা রিপোর্ট",$("reportResult").innerHTML);};
+// ================= COMMON FUNCTIONS =================
 
-$("publishNotice").onclick=async()=>{const title=val("noticeTitle"),text=val("noticeText");if(!title||!text)return say("নোটিশের শিরোনাম ও লেখা দিন।");try{await saveData("notices",{title,text});$("noticeTitle").value=$("noticeText").value="";await loadNotices();await loadDashboard();say("নোটিশ প্রকাশ হয়েছে।");}catch(e){say(e.message);}};
-async function loadNotices(){try{$("noticeList").innerHTML="";(await getAll("notices")).reverse().forEach(n=>{const d=document.createElement("div");d.className="card";const h=document.createElement("h3");h.textContent=n.title;const p=document.createElement("p");p.textContent=n.text;const b=document.createElement("button");b.className="danger";b.textContent="মুছুন";b.onclick=async()=>{if(confirm("নোটিশ মুছবেন?")){await removeData("notices",n.id);await loadNotices();await loadDashboard();}};d.append(h,p,b);$("noticeList").append(d);});}catch(e){$("noticeList").textContent=e.message;}}
+let currentUser = null;
+let questionDraft = [];
+let lastReceipt = null;
 
-/* QUESTION PAPER */
-function totalQuestionMarks(){return questionDraft.reduce((s,q)=>s+(Number(q.marks)||0),0);}
-function renderQuestionDraft(){const area=$("questionDraftList");area.innerHTML="";questionDraft.forEach((q,i)=>{const d=document.createElement("div");d.className="card";const p=document.createElement("p");p.textContent=`${i+1}. ${q.type} | ${q.text} | ${q.marks} নম্বর`;d.append(p);[...(q.subquestions||[]),...(q.options||[])].filter(Boolean).forEach(x=>{const z=document.createElement("p");z.textContent=x;d.append(z);});const edit=document.createElement("button");edit.textContent="সম্পাদনা";edit.className="secondary";edit.onclick=()=>{ $("questionType").value=q.type;$("questionText").value=q.text;$("questionMarks").value=q.marks;["subA","subB","subC","subD"].forEach((id,j)=>$(id).value=q.subquestions[j]||"");["optionA","optionB","optionC","optionD"].forEach((id,j)=>$(id).value=q.options[j]||"");questionDraft.splice(i,1);renderQuestionDraft();};const del=document.createElement("button");del.textContent="মুছুন";del.className="danger";del.onclick=()=>{questionDraft.splice(i,1);renderQuestionDraft();};d.append(edit,del);area.append(d);});$("draftTotal")?.remove();const total=document.createElement("p");total.id="draftTotal";total.textContent="প্রশ্নের মোট নম্বর: "+totalQuestionMarks();area.before(total);}
-$("addQuestion").onclick=()=>{const text=val("questionText"),marks=Number(val("questionMarks"));if(!text||marks<1)return say("প্রশ্ন/উদ্দীপক এবং নম্বর লিখুন।");questionDraft.push({type:val("questionType"),text,marks,subquestions:["subA","subB","subC","subD"].map(val),options:["optionA","optionB","optionC","optionD"].map(val)});["questionText","questionMarks","subA","subB","subC","subD","optionA","optionB","optionC","optionD"].forEach(i=>$(i).value="");renderQuestionDraft();};
-$("submitQuestionPaper").onclick=async()=>{const examName=val("examName"),studentClass=val("questionClass"),subject=val("questionSubject"),fullMarks=Number(val("fullMarks")),total=totalQuestionMarks();if(!examName||!studentClass||!subject||!questionDraft.length||fullMarks<1)return say("পরীক্ষার তথ্য, পূর্ণমান ও প্রশ্ন যোগ করুন।");if(total>fullMarks)return say("প্রশ্নের মোট নম্বর পূর্ণমানের বেশি।");const data={examName,studentClass,subject,examDate:val("examDate"),examTime:val("examTime"),fullMarks,totalQuestionMarks:total,questions:questionDraft,status:"pending",updatedAt:serverTimestamp()};try{if(editingPaperId){await updateDoc(doc(db,"questionPapers",editingPaperId),data);editingPaperId=null;}else await saveData("questionPapers",data);questionDraft=[];renderQuestionDraft();["examName","questionSubject","examDate","examTime","fullMarks"].forEach(i=>$(i).value="");await loadMyPapers();await loadReviewPapers();await loadDashboard();say("প্রশ্নপত্র সংরক্ষণ হয়েছে।");}catch(e){say(e.message);}};
-function printPaper(p){const qs=(p.questions||[]).map((q,i)=>`<div style="margin:12px 0;break-inside:avoid"><b>${i+1}. ${esc(q.text)}</b> <b style="float:right">${Number(q.marks)||0}</b>${(q.subquestions||[]).map((x,j)=>x?`<p>${["ক","খ","গ","ঘ"][j]}) ${esc(x)}</p>`:"").join("")}<p>${(q.options||[]).filter(Boolean).map(esc).join(" &nbsp; | &nbsp; ")}</p></div>`).join("");openPrintWindow(p.examName,`<center><h2>ইসলামপুর উচ্চ বিদ্যালয়</h2><h3>${esc(p.examName)}</h3></center><p>শ্রেণি: ${esc(p.studentClass)} | বিষয়: ${esc(p.subject)} | তারিখ: ${esc(p.examDate)} | পূর্ণমান: ${Number(p.fullMarks)||0}</p>${qs}`);}
-async function loadMyPapers(){try{$("myQuestionPapers").innerHTML="";(await getAll("questionPapers")).filter(p=>p.createdBy===currentUser.uid).reverse().forEach(p=>{const d=document.createElement("div");d.className="card";const h=document.createElement("b");h.textContent=`${p.examName} | ${p.studentClass} | ${p.subject} | ${p.status}`;const edit=document.createElement("button");edit.textContent="সম্পাদনা";edit.className="secondary";edit.onclick=()=>{["examName","questionClass","questionSubject","examDate","examTime","fullMarks"].forEach((id,i)=>$(id).value=[p.examName,p.studentClass,p.subject,p.examDate,p.examTime,p.fullMarks][i]||"");questionDraft=p.questions||[];editingPaperId=p.id;renderQuestionDraft();showPage("questions");};const pr=document.createElement("button");pr.textContent="A4 প্রিন্ট";pr.onclick=()=>printPaper(p);const del=document.createElement("button");del.textContent="মুছুন";del.className="danger";del.onclick=async()=>{if(confirm("মুছবেন?")){await removeData("questionPapers",p.id);loadMyPapers();loadReviewPapers();loadDashboard();}};d.append(h,edit,pr,del);$("myQuestionPapers").append(d);});}catch(e){$("myQuestionPapers").textContent=e.message;}}
-async function loadReviewPapers(){try{$("pendingQuestionPapers").innerHTML="";(await getAll("questionPapers")).reverse().forEach(p=>{const d=document.createElement("div");d.className="card";const h=document.createElement("p");h.textContent=`${p.examName} | ${p.studentClass} | ${p.subject} | ${p.status}`;const pr=document.createElement("button");pr.textContent="দেখুন / প্রিন্ট";pr.onclick=()=>printPaper(p);d.append(h,pr);if(p.status!=="approved"){const b=document.createElement("button");b.textContent="অনুমোদন";b.onclick=async()=>{await updateDoc(doc(db,"questionPapers",p.id),{status:"approved",approvedBy:currentUser.uid,approvedAt:serverTimestamp()});loadReviewPapers();loadMyPapers();};const r=document.createElement("button");r.textContent="প্রত্যাখ্যান";r.className="danger";r.onclick=async()=>{await updateDoc(doc(db,"questionPapers",p.id),{status:"rejected"});loadReviewPapers();};d.append(b,r);} $("pendingQuestionPapers").append(d);});}catch(e){$("pendingQuestionPapers").textContent=e.message;}}
+const $ = id => document.getElementById(id);
 
-/* MULTI-ITEM FEE COLLECTION */
-function addFeeRow(name="",amount=""){const d=document.createElement("div");d.className="fee-line card";const n=document.createElement("input");n.placeholder="ফির নাম (যেমন মাসিক বেতন)";n.value=name; n.className="fee-name";const a=document.createElement("input");a.type="number";a.min="0";a.placeholder="টাকা";a.value=amount;a.className="fee-amount";const b=document.createElement("button");b.type="button";b.className="danger";b.textContent="বাদ";b.onclick=()=>{d.remove();calcFeeTotal();};n.oninput=a.oninput=calcFeeTotal;d.append(n,a,b);$("feeItems").append(d);}
-function calcFeeTotal(){const sum=[...document.querySelectorAll(".fee-amount")].reduce((s,x)=>s+(Number(x.value)||0),0);$("feeGrandTotal").value=sum;}
-addFeeRow();$("feeAddItem").onclick=()=>addFeeRow();
-$("feeDate").value=new Date().toISOString().slice(0,10);
-$("feeFindStudent").onclick=async()=>{const code=val("feeAdmissionCode");if(!code)return say("ভর্তি কোড লিখুন।");try{const s=(await getAll("students")).find(x=>(x.admissionCode||"").toUpperCase()===code.toUpperCase());if(!s)return say("এই ভর্তি কোডের শিক্ষার্থী পাওয়া যায়নি।");$("feeStudentId").value=s.id;$("feeStudentName").value=s.name||"";$("feeClass").value=s.studentClass||"";$("feeRoll").value=s.roll||"";say("শিক্ষার্থী পাওয়া গেছে।");}catch(e){say(e.message);}};
-$("saveFee").onclick=async()=>{const studentId=val("feeStudentId"),admissionCode=val("feeAdmissionCode"),name=val("feeStudentName"),studentClass=val("feeClass"),roll=val("feeRoll"),date=val("feeDate"),items=[...document.querySelectorAll("#feeItems .fee-line")].map(d=>({name:d.querySelector(".fee-name").value.trim(),amount:Number(d.querySelector(".fee-amount").value)||0})).filter(x=>x.name&&x.amount>0),total=items.reduce((s,x)=>s+x.amount,0),paid=Number(val("feePaid"));if(!studentId||!name)return say("আগে ভর্তি কোড দিয়ে শিক্ষার্থী খুঁজুন।");if(!items.length||!date)return say("অন্তত একটি ফির নাম, টাকা ও তারিখ দিন।");if(paid<0||paid>total)return say("জমার টাকা ০ থেকে মোট ফির মধ্যে হতে হবে।");const receiptNo="FEE-"+new Date().getFullYear()+"-"+Date.now().toString().slice(-8);const data={receiptNo,studentId,admissionCode,name,studentClass,roll,date,items,total,paid,due:total-paid,note:val("feeNote")};try{$("saveFee").disabled=true;await saveData("fees",data);lastReceipt=data;$("feeReceipt").innerHTML=`<div class="card"><b>রসিদ সংরক্ষণ হয়েছে: ${esc(receiptNo)}</b><p>শিক্ষার্থী: ${esc(name)} | ভর্তি কোড: ${esc(admissionCode)}</p><p>মোট: ${total} টাকা | জমা: ${paid} টাকা | বকেয়া: ${total-paid} টাকা</p></div>`;$("printFeeReceipt").style.display="inline-block";$("printFeeReceipt").onclick=()=>printFeeReceipt(data);await loadFeeReport(false);say("ফি সংরক্ষণ হয়েছে। রসিদ নম্বর: "+receiptNo);}catch(e){say("ফি সংরক্ষণ হয়নি: "+e.message);}finally{$("saveFee").disabled=false;}};
-function printFeeReceipt(r){const lines=r.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${Number(x.amount).toFixed(2)}</td></tr>`).join("");const copy=label=>`<div class="copy"><h3>ইসলামপুর উচ্চ বিদ্যালয়</h3><h4>ফি জমার রসিদ — ${label}</h4><p>রসিদ নং: ${esc(r.receiptNo)}<br>তারিখ: ${esc(r.date)}</p><p>শিক্ষার্থী: ${esc(r.name)}<br>ভর্তি কোড: ${esc(r.admissionCode)}<br>শ্রেণি: ${esc(r.studentClass)} | রোল: ${esc(r.roll)}</p><table><tr><th>ফির বিবরণ</th><th>টাকা</th></tr>${lines}<tr><th>মোট</th><th>${r.total}</th></tr><tr><td>জমা</td><td>${r.paid}</td></tr><tr><th>বকেয়া</th><th>${r.due}</th></tr></table><p>মন্তব্য: ${esc(r.note||"-")}</p><div class="sign"><span>গ্রহণকারীর স্বাক্ষর</span><span>অভিভাবকের স্বাক্ষর</span></div></div>`;const w=window.open("","_blank");if(!w)return say("Pop-up অনুমতি দিন।");w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>রসিদ ${esc(r.receiptNo)}</title><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font-family:"Noto Sans Bengali","Nirmala UI",Arial;font-size:11px;color:#000}.copies{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.copy{border:1px dashed #333;padding:8px;min-height:170mm}.copy h3,.copy h4{text-align:center;margin:5px}.copy table{width:100%;border-collapse:collapse}.copy th,.copy td{border:1px solid #333;padding:5px}.sign{display:flex;justify-content:space-between;margin-top:35px}.sign span{border-top:1px solid #333;padding-top:5px}@media print{.copies{grid-template-columns:1fr 1fr}}</style><div class="copies">${copy("শিক্ষার্থী কপি")}${copy("স্কুল কপি")}</div><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
+const val = id => $(id)?.value?.trim() || "";
 
-$("showFeeReport").onclick=()=>loadFeeReport(true);
-async function loadFeeReport(show=true){try{const month=val("feeReportMonth"),all=await getAll("fees"),rows=month?all.filter(r=>(r.date||"").startsWith(month)):all;const total=rows.reduce((s,r)=>s+(Number(r.total)||0),0),paid=rows.reduce((s,r)=>s+(Number(r.paid)||0),0),due=rows.reduce((s,r)=>s+(Number(r.due)||0),0);$("feeReportTotal").textContent=total;$("feeReportPaid").textContent=paid;$("feeReportDue").textContent=due;let h="<table><tr><th>তারিখ</th><th>রসিদ</th><th>শিক্ষার্থী</th><th>ভর্তি কোড</th><th>মোট</th><th>জমা</th><th>বকেয়া</th><th>রসিদ</th></tr>";rows.sort((a,b)=>(b.date||"").localeCompare(a.date||"")).forEach(r=>{h+=`<tr><td>${esc(r.date)}</td><td>${esc(r.receiptNo)}</td><td>${esc(r.name)}</td><td>${esc(r.admissionCode)}</td><td>${Number(r.total)||0}</td><td>${Number(r.paid)||0}</td><td>${Number(r.due)||0}</td><td><button class="reprint">প্রিন্ট</button></td></tr>`;});h+="</table>";$("feeReportResult").innerHTML=rows.length?h:"কোনো ফি রেকর্ড নেই।";[...$("feeReportResult").querySelectorAll(".reprint")].forEach((b,i)=>b.onclick=()=>printFeeReceipt(rows.sort((a,b)=>(b.date||"").localeCompare(a.date||""))[i]));if(show&&!rows.length)say("এই সময়ের কোনো রেকর্ড পাওয়া যায়নি।");}catch(e){$("feeReportResult").textContent=e.message;}}
-$("printFeeReport").onclick=()=>{if(!$("feeReportResult").innerHTML.trim())return say("আগে রিপোর্ট দেখুন।");openPrintWindow("ফি কালেকশন রিপোর্ট",`<p>মোট ধার্য: ${esc($("feeReportTotal").textContent)} | জমা: ${esc($("feeReportPaid").textContent)} | বকেয়া: ${esc($("feeReportDue").textContent)}</p>${$("feeReportResult").innerHTML}`);};
+const say = (id, message) => {
+  if ($(id)) $(id).textContent = message;
+};
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[c]));
+
+async function getAll(name) {
+  const snapshot = await getDocs(collection(db, name));
+  return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+async function saveData(name, data) {
+  return addDoc(collection(db, name), {
+    ...data,
+    createdBy: currentUser?.uid || null,
+    createdAt: serverTimestamp()
+  });
+}
+
+async function removeData(name, id) {
+  await deleteDoc(doc(db, name, id));
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p => {
+    p.style.display = p.id === page ? "block" : "none";
+  });
+
+  document.querySelectorAll("[data-page]").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+}
+
+function openPrintWindow(title, content) {
+  const win = window.open("", "_blank");
+
+  if (!win) {
+    alert("প্রিন্ট করার জন্য Browser Pop-up অনুমতি দিন।");
+    return;
+  }
+
+  win.document.write(`
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8">
+      <title>${esc(title)}</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+          color: #111;
+        }
+        h1,h2,h3,p { text-align:center; }
+        table {
+          width:100%;
+          border-collapse:collapse;
+          margin-top:15px;
+        }
+        th,td {
+          border:1px solid #333;
+          padding:8px;
+          text-align:center;
+        }
+        @page { size:A4; margin:15mm; }
+        @media print {
+          body { padding:0; }
+        }
+      </style>
+    </head>
+    <body>
+      ${content}
+      <script>
+        window.onload = () => window.print();
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  win.document.close();
+}
+
+// ================= LOGIN =================
+
+$("loginForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  say("loginMessage", "লগইন হচ্ছে...");
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      val("email"),
+      val("password")
+    );
+  } catch (error) {
+    say("loginMessage", "লগইন সমস্যা: " + error.message);
+  }
+});
+
+$("logoutBtn")?.addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (!user) {
+    if ($("loginPage")) $("loginPage").style.display = "block";
+    if ($("appShell")) $("appShell").style.display = "none";
+    return;
+  }
+
+  try {
+    const profile = await getDoc(doc(db, "users", user.uid));
+
+    if (!profile.exists() || profile.data().role !== "admin") {
+      await signOut(auth);
+      say("loginMessage", "এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।");
+      return;
+    }
+
+    if ($("loginPage")) $("loginPage").style.display = "none";
+    if ($("appShell")) $("appShell").style.display = "block";
+
+    await refreshAll();
+
+  } catch (error) {
+    say("loginMessage", "অনুমতি সমস্যা: " + error.message);
+  }
+});
+
+// ================= NAVIGATION =================
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+// ================= DASHBOARD =================
+
+async function refreshDashboard() {
+  const students = await getAll("students");
+  const teachers = await getAll("teachers");
+  const notices = await getAll("notices");
+  const papers = await getAll("papers");
+
+  say("studentCount", students.length);
+  say("teacherCount", teachers.length);
+  say("noticeCount", notices.length);
+  say("paperCount", papers.length);
+}
+
+async function refreshAll() {
+  await refreshDashboard();
+  await loadStudents();
+  await loadTeachers();
+  await loadAttendance();
+  await loadNotices();
+  await loadPapers();
+  await loadFeeReport();
+}
+
+// ================= STUDENTS =================
+
+$("addStudent")?.addEventListener("click", async () => {
+  const name = val("studentName");
+  const roll = val("studentRoll");
+  const studentClass = val("studentClass");
+
+  if (!name || !roll || !studentClass) {
+    return alert("সব তথ্য পূরণ করুন।");
+  }
+
+  try {
+    await saveData("students", {
+      name,
+      roll,
+      studentClass,
+      admissionCode: "IS-" + Date.now()
+    });
+
+    $("studentName").value = "";
+    $("studentRoll").value = "";
+
+    await loadStudents();
+    await refreshDashboard();
+
+    alert("শিক্ষার্থী ভর্তি সম্পন্ন হয়েছে।");
+
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function loadStudents() {
+  const students = await getAll("students");
+
+  if (!$("studentList")) return;
+
+  $("studentList").innerHTML = students.map(s => `
+    <div class="list-item">
+      ${esc(s.name)} | রোল: ${esc(s.roll)}
+      | শ্রেণি: ${esc(s.studentClass)}
+      <button data-delete-student="${s.id}">মুছুন</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-delete-student]").forEach(btn => {
+    btn.onclick = async () => {
+      if (confirm("শিক্ষার্থী মুছবেন?")) {
+        await removeData("students", btn.dataset.deleteStudent);
+        await loadStudents();
+        await refreshDashboard();
+      }
+    };
+  });
+}
+
+// ================= TEACHERS =================
+
+$("addTeacher")?.addEventListener("click", async () => {
+  const name = val("teacherName");
+  const subject = val("teacherSubject");
+  const email = val("teacherEmail");
+
+  if (!name || !subject) {
+    return alert("শিক্ষকের নাম ও বিষয় লিখুন।");
+  }
+
+  await saveData("teachers", { name, subject, email });
+
+  $("teacherName").value = "";
+  $("teacherSubject").value = "";
+  $("teacherEmail").value = "";
+
+  await loadTeachers();
+  await refreshDashboard();
+
+  alert("শিক্ষক যোগ হয়েছে।");
+});
+
+async function loadTeachers() {
+  const teachers = await getAll("teachers");
+
+  if (!$("teacherList")) return;
+
+  $("teacherList").innerHTML = teachers.map(t => `
+    <div class="list-item">
+      ${esc(t.name)} | ${esc(t.subject)}
+      <button data-delete-teacher="${t.id}">মুছুন</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-delete-teacher]").forEach(btn => {
+    btn.onclick = async () => {
+      if (confirm("শিক্ষক মুছবেন?")) {
+        await removeData("teachers", btn.dataset.deleteTeacher);
+        await loadTeachers();
+        await refreshDashboard();
+      }
+    };
+  });
+}
+
+// ================= ATTENDANCE =================
+
+$("saveAttendance")?.addEventListener("click", async () => {
+  const date = val("attendanceDate");
+  const studentClass = val("attendanceClass");
+  const roll = val("attendanceRoll");
+  const status = val("attendanceStatus");
+
+  if (!date || !studentClass || !roll || !status) {
+    return alert("সব তথ্য পূরণ করুন।");
+  }
+
+  await saveData("attendance", {
+    date,
+    studentClass,
+    roll,
+    status
+  });
+
+  await loadAttendance();
+  alert("হাজিরা সংরক্ষণ হয়েছে।");
+});
+
+async function loadAttendance() {
+  const records = await getAll("attendance");
+
+  if (!$("attendanceList")) return;
+
+  $("attendanceList").innerHTML = records.map(a => `
+    <div class="list-item">
+      ${esc(a.date)} | ${esc(a.studentClass)}
+      | রোল ${esc(a.roll)} | ${esc(a.status)}
+    </div>
+  `).join("");
+}
+
+// ================= MONTHLY ATTENDANCE REPORT =================
+
+$("showReport")?.addEventListener("click", async () => {
+  const month = val("reportMonth");
+
+  if (!month) return alert("মাস নির্বাচন করুন।");
+
+  const records = await getAll("attendance");
+  const filtered = records.filter(a => a.date?.startsWith(month));
+
+  const present = filtered.filter(a => a.status === "present").length;
+  const absent = filtered.filter(a => a.status === "absent").length;
+
+  if ($("reportResult")) {
+    $("reportResult").innerHTML = `
+      <h3>মাসিক হাজিরা রিপোর্ট: ${esc(month)}</h3>
+      <p>মোট উপস্থিতি: ${present}</p>
+      <p>মোট অনুপস্থিতি: ${absent}</p>
+      <p>মোট রেকর্ড: ${filtered.length}</p>
+    `;
+  }
+});
+
+$("printReport")?.addEventListener("click", () => {
+  openPrintWindow("হাজিরা রিপোর্ট", $("reportResult")?.innerHTML || "");
+});
+
+// ================= NOTICES =================
+
+$("publishNotice")?.addEventListener("click", async () => {
+  const title = val("noticeTitle");
+  const message = val("noticeText");
+
+  if (!title || !message) {
+    return alert("নোটিশের শিরোনাম ও বিবরণ লিখুন।");
+  }
+
+  await saveData("notices", { title, message });
+
+  $("noticeTitle").value = "";
+  $("noticeText").value = "";
+
+  await loadNotices();
+  await refreshDashboard();
+
+  alert("নোটিশ প্রকাশ হয়েছে।");
+});
+
+async function loadNotices() {
+  const notices = await getAll("notices");
+
+  if (!$("noticeList")) return;
+
+  $("noticeList").innerHTML = notices.map(n => `
+    <div class="list-item">
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.message)}</p>
+      <button data-delete-notice="${n.id}">মুছুন</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-delete-notice]").forEach(btn => {
+    btn.onclick = async () => {
+      if (confirm("নোটিশ মুছবেন?")) {
+        await removeData("notices", btn.dataset.deleteNotice);
+        await loadNotices();
+        await refreshDashboard();
+      }
+    };
+  });
+}
+
+// ================= QUESTION PAPER =================
+
+$("addQuestion")?.addEventListener("click", () => {
+  const question = val("questionText");
+  const marks = Number(val("questionMarks"));
+
+  if (!question || !marks || marks <= 0) {
+    return alert("প্রশ্ন ও সঠিক নম্বর লিখুন।");
+  }
+
+  questionDraft.push({
+    question,
+    marks,
+    type: val("questionType"),
+    options: [
+      val("optionA"),
+      val("optionB"),
+      val("optionC"),
+      val("optionD")
+    ]
+  });
+
+  $("questionText").value = "";
+  $("questionMarks").value = "";
+
+  renderQuestionDraft();
+});
+
+function renderQuestionDraft() {
+  if (!$("questionDraftList")) return;
+
+  $("questionDraftList").innerHTML = questionDraft.map((q, i) => `
+    <div class="list-item">
+      ${i + 1}. ${esc(q.question)}
+      (${q.marks} নম্বর)
+      <button data-remove-question="${i}">মুছুন</button>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-remove-question]").forEach(btn => {
+    btn.onclick = () => {
+      questionDraft.splice(Number(btn.dataset.removeQuestion), 1);
+      renderQuestionDraft();
+    };
+  });
+}
+
+$("submitQuestionPaper")?.addEventListener("click", async () => {
+  if (!questionDraft.length) {
+    return alert("প্রথমে প্রশ্ন তৈরি করুন।");
+  }
+
+  await saveData("papers", {
+    examName: val("examName"),
+    studentClass: val("questionClass"),
+    subject: val("questionSubject"),
+    examDate: val("examDate"),
+    examTime: val("examTime"),
+    fullMarks: Number(val("fullMarks")),
+    questions: questionDraft,
+    status: "pending"
+  });
+
+  questionDraft = [];
+  renderQuestionDraft();
+
+  await loadPapers();
+  await refreshDashboard();
+
+  alert("প্রশ্নপত্র জমা হয়েছে।");
+});
+
+async function loadPapers() {
+  const papers = await getAll("papers");
+
+  if ($("myPapers")) {
+    $("myPapers").innerHTML = papers.map(p => `
+      <div class="list-item">
+        ${esc(p.examName)} | ${esc(p.subject)}
+        | ${esc(p.status)}
+      </div>
+    `).join("");
+  }
+
+  if ($("review")) {
+    $("review").innerHTML = papers.map(p => `
+      <div class="list-item">
+        ${esc(p.examName)} | ${esc(p.subject)}
+        | ${esc(p.status)}
+        <button data-approve="${p.id}">অনুমোদন</button>
+        <button data-reject="${p.id}">বাতিল</button>
+      </div>
+    `).join("");
+
+    document.querySelectorAll("[data-approve]").forEach(btn => {
+      btn.onclick = async () => {
+        await updateDoc(doc(db, "papers", btn.dataset.approve), {
+          status: "approved"
+        });
+        await loadPapers();
+      };
+    });
+
+    document.querySelectorAll("[data-reject]").forEach(btn => {
+      btn.onclick = async () => {
+        await updateDoc(doc(db, "papers", btn.dataset.reject), {
+          status: "rejected"
+        });
+        await loadPapers();
+      };
+    });
+  }
+}
+
+// ================= FEES =================
+
+let feeItems = [];
+
+$("feeAddItem")?.addEventListener("click", () => {
+  const description = prompt("ফি/খরচের নাম লিখুন:");
+  if (!description) return;
+
+  const amount = Number(prompt("টাকার পরিমাণ লিখুন:"));
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return alert("সঠিক টাকার পরিমাণ দিন।");
+  }
+
+  feeItems.push({ description, amount });
+  renderFeeItems();
+});
+
+function renderFeeItems() {
+  if (!$("feeItems")) return;
+
+  $("feeItems").innerHTML = feeItems.map((item, i) => `
+    <div>${esc(item.description)}: ${item.amount} টাকা
+      <button data-remove-fee="${i}">মুছুন</button>
+    </div>
+  `).join("");
+
+  const total = feeItems.reduce((sum, item) => sum + item.amount, 0);
+  say("feeGrandTotal", total);
+
+  document.querySelectorAll("[data-remove-fee]").forEach(btn => {
+    btn.onclick = () => {
+      feeItems.splice(Number(btn.dataset.removeFee), 1);
+      renderFeeItems();
+    };
+  });
+}
+
+$("feeFindStudent")?.addEventListener("click", async () => {
+  const code = val("feeAdmissionCode");
+
+  const students = await getAll("students");
+  const student = students.find(s => s.admissionCode === code);
+
+  if (!student) return alert("শিক্ষার্থী পাওয়া যায়নি।");
+
+  say("feeStudentName", student.name);
+  say("feeClass", student.studentClass);
+  say("feeRoll", student.roll);
+  say("feeStudentId", student.id);
+});
+
+$("saveFee")?.addEventListener("click", async () => {
+  const total = feeItems.reduce((sum, item) => sum + item.amount, 0);
+  const paid = Number(val("feePaid"));
+
+  if (!val("feeStudentId") || total <= 0) {
+    return alert("শিক্ষার্থী খুঁজে ফি যোগ করুন।");
+  }
+
+  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+    return alert("পরিশোধিত টাকার পরিমাণ ঠিক করুন।");
+  }
+
+  const receipt = {
+    studentId: val("feeStudentId"),
+    studentName: val("feeStudentName"),
+    studentClass: val("feeClass"),
+    roll: val("feeRoll"),
+    items: feeItems,
+    total,
+    paid,
+    due: total - paid,
+    date: val("feeDate") || new Date().toISOString().slice(0, 10),
+    note: val("feeNote")
+  };
+
+  const result = await saveData("fees", receipt);
+
+  lastReceipt = { ...receipt, id: result.id };
+
+  await printFeeReceipt();
+
+  feeItems = [];
+  renderFeeItems();
+
+  await loadFeeReport();
+});
+
+function printFeeReceipt() {
+  if (!lastReceipt) return;
+
+  const r = lastReceipt;
+
+  openPrintWindow("ফি রশিদ", `
+    <h1>ইসলামপুর উচ্চ বিদ্যালয়</h1>
+    <h2>ফি আদায়ের রশিদ</h2>
+    <p>রশিদ নম্বর: ${esc(r.id)}</p>
+    <p>নাম: ${esc(r.studentName)}</p>
+    <p>শ্রেণি: ${esc(r.studentClass)} | রোল: ${esc(r.roll)}</p>
+    <table>
+      <tr><th>বিবরণ</th><th>টাকা</th></tr>
+      ${r.items.map(i => `
+        <tr><td>${esc(i.description)}</td><td>${i.amount}</td></tr>
+      `).join("")}
+      <tr><th>মোট</th><th>${r.total}</th></tr>
+      <tr><td>জমা</td><td>${r.paid}</td></tr>
+      <tr><td>বাকি</td><td>${r.due}</td></tr>
+    </table>
+    <p>তারিখ: ${esc(r.date)}</p>
+  `);
+}
+
+$("printFeeReceipt")?.addEventListener("click", printFeeReceipt);
+
+async function loadFeeReport() {
+  const fees = await getAll("fees");
+
+  const month = val("feeReportMonth");
+  const filtered = month
+    ? fees.filter(f => f.date?.startsWith(month))
+    : fees;
+
+  const total = filtered.reduce((s, f) => s + f.total, 0);
+  const paid = filtered.reduce((s, f) => s + f.paid, 0);
+  const due = filtered.reduce((s, f) => s + f.due, 0);
+
+  say("feeReportTotal", total);
+  say("feeReportPaid", paid);
+  say("feeReportDue", due);
+
+  if ($("feeReportResult")) {
+    $("feeReportResult").innerHTML = filtered.map(f => `
+      <div class="list-item">
+        ${esc(f.studentName)} | রোল ${esc(f.roll)}
+        | মোট ${f.total} | জমা ${f.paid} | বাকি ${f.due}
+      </div>
+    `).join("");
+  }
+}
+
+$("showFeeReport")?.addEventListener("click", loadFeeReport);
+
+$("printFeeReport")?.addEventListener("click", () => {
+  openPrintWindow(
+    "ফি রিপোর্ট",
+    $("feeReportResult")?.innerHTML || ""
+  );
+});
+
+// ================= EXAM RESULTS =================
+
+// Grading policy: confirm with school before official use.
+function calculateGrade(mark, fullMarks) {
+  const percentage = (mark / fullMarks) * 100;
+
+  if (percentage >= 80) return { grade: "A+", point: 5 };
+  if (percentage >= 70) return { grade: "A", point: 4 };
+  if (percentage >= 60) return { grade: "A-", point: 3.5 };
+  if (percentage >= 50) return { grade: "B", point: 3 };
+  if (percentage >= 40) return { grade: "C", point: 2 };
+  if (percentage >= 33) return { grade: "D", point: 1 };
+
+  return { grade: "F", point: 0 };
+}
+
+function addResultSubjectRow() {
+  const container = $("resultSubjectRows");
+  if (!container) return;
+
+  const row = document.createElement("div");
+  row.className = "result-subject-row";
+
+  row.innerHTML = `
+    <input class="result-subject" placeholder="বিষয়ের নাম">
+    <input class="result-full" type="number" min="1" placeholder="পূর্ণমান">
+    <input class="result-obtained" type="number" min="0" placeholder="প্রাপ্ত নম্বর">
+    <button type="button" class="remove-result-subject">মুছুন</button>
+  `;
+
+  row.querySelector(".remove-result-subject").onclick = () => row.remove();
+
+  container.appendChild(row);
+}
+
+$("addResultSubject")?.addEventListener("click", addResultSubjectRow);
+
+if ($("resultSubjectRows") && !$("resultSubjectRows").children.length) {
+  addResultSubjectRow();
+}
+
+$("saveStudentResult")?.addEventListener("click", async () => {
+  try {
+    const examName = val("resultExam");
+    const year = Number(val("resultYear"));
+    const studentClass = val("resultClass");
+    const studentName = val("resultStudentName");
+    const roll = val("resultRoll");
+
+    if (!examName || !year || !studentClass || !studentName || !roll) {
+      return alert("পরীক্ষা, বছর, শ্রেণি, নাম ও রোল পূরণ করুন।");
+    }
+
+    const rows = [...document.querySelectorAll(".result-subject-row")];
+
+    if (!rows.length) return alert("কমপক্ষে একটি বিষয় যোগ করুন।");
+
+    const subjects = rows.map(row => ({
+      subject: row.querySelector(".result-subject").value.trim(),
+      fullMarks: Number(row.querySelector(".result-full").value),
+      obtained: Number(row.querySelector(".result-obtained").value)
+    }));
+
+    for (const s of subjects) {
+      if (
+        !s.subject ||
+        !Number.isFinite(s.fullMarks) ||
+        !Number.isFinite(s.obtained) ||
+        s.fullMarks <= 0 ||
+        s.obtained < 0 ||
+        s.obtained > s.fullMarks
+      ) {
+        return alert("প্রতিটি বিষয়ের নাম ও নম্বর সঠিকভাবে পূরণ করুন।");
+      }
+    }
+
+    const totalFull = subjects.reduce((sum, s) => sum + s.fullMarks, 0);
+    const totalObtained = subjects.reduce((sum, s) => sum + s.obtained, 0);
+    const percentage = totalObtained / totalFull * 100;
+
+    const grades = subjects.map(s =>
+      calculateGrade(s.obtained, s.fullMarks)
+    );
+
+    const failed = grades.some(g => g.point === 0);
+    const gpa = failed
+      ? 0
+      : grades.reduce((sum, g) => sum + g.point, 0) / grades.length;
+
+    const result = {
+      examName,
+      year,
+      studentClass,
+      studentName,
+      roll,
+      subjects,
+      totalFull,
+      totalObtained,
+      percentage,
+      gpa: Number(gpa.toFixed(2)),
+      grade: failed ? "F" : gpa >= 5 ? "A+" : "পাস",
+      published: true,
+      updatedAt: serverTimestamp()
+    };
+
+    const existing = await getDocs(query(
+      collection(db, "results"),
+      where("examName", "==", examName),
+      where("year", "==", year),
+      where("studentClass", "==", studentClass),
+      where("roll", "==", roll)
+    ));
+
+    if (!existing.empty) {
+      await updateDoc(
+        doc(db, "results", existing.docs[0].id),
+        result
+      );
+    } else {
+      await saveData("results", result);
+    }
+
+    say("resultAdminMessage", "ফলাফল প্রকাশ হয়েছে।");
+    alert("ফলাফল সফলভাবে প্রকাশ হয়েছে।");
+
+  } catch (error) {
+    alert("ফলাফল সংরক্ষণ সমস্যা: " + error.message);
+  }
+});
+
+// ================= PUBLIC RESULT SEARCH =================
+
+$("searchPublicResult")?.addEventListener("click", async () => {
+  try {
+    const studentClass = val("publicResultClass");
+    const examName = val("publicResultExam");
+    const year = Number(val("publicResultYear"));
+    const roll = val("publicResultRoll");
+
+    if (!studentClass || !examName || !year || !roll) {
+      return alert("সব তথ্য পূরণ করুন।");
+    }
+
+    const resultQuery = query(
+      collection(db, "results"),
+      where("studentClass", "==", studentClass),
+      where("examName", "==", examName),
+      where("year", "==", year),
+      where("roll", "==", roll),
+      where("published", "==", true)
+    );
+
+    const snapshot = await getDocs(resultQuery);
+
+    if (snapshot.empty) {
+      $("publicResultView").innerHTML =
+        "<p>কোনো ফলাফল পাওয়া যায়নি। তথ্য আবার যাচাই করুন।</p>";
+      return;
+    }
+
+    const r = snapshot.docs[0].data();
+
+    const markup = `
+      <div id="resultMarksheet">
+        <h1>ইসলামপুর উচ্চ বিদ্যালয়</h1>
+        <h2>পরীক্ষার ফলাফল</h2>
+        <p>পরীক্ষা: ${esc(r.examName)}</p>
+        <p>শিক্ষাবর্ষ: ${esc(r.year)}</p>
+        <p>শিক্ষার্থীর নাম: ${esc(r.studentName)}</p>
+        <p>শ্রেণি: ${esc(r.studentClass)} | রোল: ${esc(r.roll)}</p>
+
+        <table>
+          <tr>
+            <th>বিষয়</th>
+            <th>পূর্ণমান</th>
+            <th>প্রাপ্ত নম্বর</th>
+            <th>গ্রেড</th>
+          </tr>
+
+          ${r.subjects.map(s => {
+            const g = calculateGrade(s.obtained, s.fullMarks);
+            return `
+              <tr>
+                <td>${esc(s.subject)}</td>
+                <td>${s.fullMarks}</td>
+                <td>${s.obtained}</td>
+                <td>${g.grade}</td>
+              </tr>
+            `;
+          }).join("")}
+
+          <tr>
+            <th>মোট</th>
+            <th>${r.totalFull}</th>
+            <th>${r.totalObtained}</th>
+            <th></th>
+          </tr>
+        </table>
+
+        <h3>GPA: ${r.gpa}</h3>
+        <h3>ফলাফল: ${esc(r.grade)}</h3>
+      </div>
+
+      <button id="printStudentMarksheet">মার্কশিট প্রিন্ট / PDF</button>
+    `;
+
+    $("publicResultView").innerHTML = markup;
+
+    $("printStudentMarksheet").onclick = () => {
+      openPrintWindow("পরীক্ষার মার্কশিট", markup);
+    };
+
+  } catch (error) {
+    $("publicResultView").textContent =
+      "ফলাফল দেখাতে সমস্যা: " + error.message;
+  }
+});
+
+// ================= END =================
+
+console.log("ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার চালু হয়েছে।");
