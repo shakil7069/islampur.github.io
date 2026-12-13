@@ -3,635 +3,208 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,"Noto Sans Bengali",sans-serif;
-  background:#f1f5f9;
-  color:#1e293b;
-}
-button{
-  background:#1769aa;
-  color:white;
-  border:0;
-  border-radius:5px;
-  padding:9px 14px;
-  cursor:pointer;
-  margin:3px;
-}
+body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:#f1f5f9;color:#1e293b}
+button{background:#1769aa;color:white;border:0;border-radius:5px;padding:9px 14px;cursor:pointer;margin:3px}
 button:hover{background:#0d4f85}
-input,select,textarea{
-  width:100%;
-  padding:10px;
-  margin:6px 0;
-  border:1px solid #cbd5e1;
-  border-radius:5px;
-  font-size:15px;
-}
+input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:5px;font-size:15px}
 textarea{min-height:90px}
 label{font-weight:bold}
 h2,h3{color:#164b8a}
-header{
-  background:#075985;
-  color:white;
-  padding:15px;
-  text-align:center;
-}
+header{background:#075985;color:white;padding:15px;text-align:center}
 header h2{color:white;margin:5px}
 .container{max-width:1200px;margin:auto;padding:15px}
-.panel{
-  background:white;
-  border-radius:8px;
-  padding:15px;
-  margin:12px 0;
-  box-shadow:0 2px 6px #0001;
-}
-#loginPage{
-  max-width:420px;
-  margin:35px auto;
-}
+.panel{background:white;border-radius:8px;padding:15px;margin:12px 0;box-shadow:0 2px 6px #0001}
+#loginPage{max-width:420px;margin:35px auto}
 #appShell{display:none}
-nav{
-  display:flex;
-  flex-wrap:wrap;
-  gap:5px;
-  background:#e2e8f0;
-  padding:10px;
-  border-radius:7px;
-}
+nav{display:flex;flex-wrap:wrap;gap:5px;background:#e2e8f0;padding:10px;border-radius:7px}
 nav button{flex:1 1 130px}
 .page{display:none}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:12px;
-}
-.stat{
-  background:#e0f2fe;
-  padding:18px;
-  border-radius:8px;
-  text-align:center;
-}
-.stat strong{
-  display:block;
-  font-size:25px;
-  color:#075985;
-  margin-top:8px;
-}
-.row{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:10px;
-}
-table{
-  border-collapse:collapse;
-  width:100%;
-  background:white;
-}
-th,td{
-  border:1px solid #cbd5e1;
-  padding:8px;
-  text-align:left;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#e0f2fe;padding:18px;border-radius:8px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#075985;margin-top:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+table{border-collapse:collapse;width:100%;background:white}
+th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}
 .table-wrap{overflow-x:auto}
 .small{font-size:13px;color:#64748b}
 .danger{background:#b91c1c}
 .green{background:#15803d}
-.page-title{
-  border-bottom:2px solid #0e7490;
-  padding-bottom:8px;
-}
-footer{
-  text-align:center;
-  padding:20px;
-  color:#64748b;
-}
-@media(max-width:600px){
-  .container{padding:8px}
-  .panel{padding:11px}
-  nav button{flex:1 1 100%}
-}
+.page-title{border-bottom:2px solid #0e7490;padding-bottom:8px}
+footer{text-align:center;padding:20px;color:#64748b}
+@media(max-width:600px){.container{padding:8px}.panel{padding:11px}nav button{flex:1 1 100%}}
+.id-card-pair{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}
+.id-card-face{width:85.6mm;height:54mm;max-width:100%;overflow:hidden;position:relative;flex-shrink:0;border-radius:3mm}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
-  <div>ম্যানেজমেন্ট সফটওয়্যার</div>
-</header>
-
+<header><h2>ইসলামপুর উচ্চ বিদ্যালয়</h2><div>ম্যানেজমেন্ট সফটওয়্যার</div></header>
 <div class="container">
 
-<!-- PUBLIC RESULT PORTAL -->
 <section class="panel" id="publicPortal">
-  <h3 class="page-title">অনলাইনে পরীক্ষার ফলাফল</h3>
-
-  <div class="row">
-    <div>
-      <label>শ্রেণি</label>
-      <select id="publicResultClass">
-        <option value="">শ্রেণি নির্বাচন</option>
-        <option>৬</option>
-        <option>৭</option>
-        <option>৮</option>
-        <option>৯</option>
-        <option>১০</option>
-      </select>
-    </div>
-
-    <div>
-      <label>পরীক্ষা</label>
-      <select id="publicResultExam">
-        <option value="">পরীক্ষা নির্বাচন</option>
-        <option>প্রথম সাময়িক</option>
-        <option>অর্ধবার্ষিক</option>
-        <option>বার্ষিক</option>
-        <option>নির্বাচনী</option>
-      </select>
-    </div>
-
-    <div>
-      <label>বছর</label>
-      <input id="publicResultYear" type="number" placeholder="২০২৬">
-    </div>
-
-    <div>
-      <label>রোল</label>
-      <input id="publicResultRoll" placeholder="রোল নম্বর">
-    </div>
-  </div>
-
-  <button id="searchPublicResult">ফলাফল দেখুন</button>
-  <div id="publicResultView"></div>
+<h3 class="page-title">অনলাইনে পরীক্ষার ফলাফল</h3>
+<div class="row">
+<div><label>শ্রেণি</label><select id="publicResultClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select></div>
+<div><label>পরীক্ষা</label><select id="publicResultExam"><option value="">পরীক্ষা নির্বাচন</option><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select></div>
+<div><label>বছর</label><input id="publicResultYear" type="number" placeholder="২০২৬"></div>
+<div><label>রোল</label><input id="publicResultRoll" placeholder="রোল নম্বর"></div>
+</div>
+<button id="searchPublicResult">ফলাফল দেখুন</button><div id="publicResultView"></div>
 </section>
 
-<!-- LOGIN -->
 <section id="loginPage" class="panel">
-  <h3 style="text-align:center">অ্যাডমিন / শিক্ষক লগইন</h3>
-
-  <form id="loginForm">
-    <label>ইমেইল</label>
-    <input id="email" type="email" required placeholder="আপনার ইমেইল">
-
-    <label>পাসওয়ার্ড</label>
-    <input id="password" type="password" required placeholder="পাসওয়ার্ড">
-
-    <button id="loginBtn" type="submit" style="width:100%">
-      লগইন
-    </button>
-  </form>
-
-  <p id="loginMessage"></p>
-  <p class="small">
-    অনুমোদিত অ্যাডমিন ও শিক্ষক অ্যাকাউন্ট দিয়ে প্রবেশ করুন।
-  </p>
+<h3 style="text-align:center">অ্যাডমিন / শিক্ষক লগইন</h3>
+<form id="loginForm">
+<label>ইমেইল</label><input id="email" type="email" required placeholder="আপনার ইমেইল">
+<label>পাসওয়ার্ড</label><input id="password" type="password" required placeholder="পাসওয়ার্ড">
+<button type="submit" style="width:100%">লগইন</button>
+</form>
+<p id="loginMessage"></p>
+<p class="small">অনুমোদিত অ্যাডমিন ও শিক্ষক অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
 </section>
 
-<!-- MAIN APP -->
 <div id="appShell">
-
-  <div class="panel">
-    <div class="row">
-      <div>
-        <b id="userInfo">ব্যবহারকারী</b>
-      </div>
-      <div style="text-align:right">
-        <button id="logoutBtn" class="danger">লগআউট</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- NAVIGATION -->
-  <nav>
-    <button data-page="dashboard">ড্যাশবোর্ড</button>
-    <button data-page="students" class="admin-only">শিক্ষার্থী ভর্তি</button>
-    <button data-page="teachers" class="admin-only">শিক্ষক</button>
-    <button data-page="attendance" class="admin-only">উপস্থিতি</button>
-    <button data-page="report" class="admin-only">উপস্থিতি রিপোর্ট</button>
-    <button data-page="questions">প্রশ্ন তৈরি</button>
-    <button data-page="myPapers">আমার প্রশ্নপত্র</button>
-    <button data-page="review" class="admin-only">প্রশ্ন অনুমোদন</button>
-    <button data-page="fees" class="admin-only">ফি আদায়</button>
-    <button data-page="feeReport" class="admin-only">ফি রিপোর্ট</button>
-    <button data-page="notices" class="admin-only">নোটিশ</button>
-    <button data-page="resultsAdmin" class="admin-only">ফলাফল</button>
-  </nav>
-
-  <!-- DASHBOARD -->
-  <section id="dashboard" class="page">
-    <div class="panel">
-      <h3 class="page-title">ড্যাশবোর্ড</h3>
-
-      <div class="grid">
-        <div class="stat">
-          মোট শিক্ষার্থী
-          <strong id="studentCount">0</strong>
-        </div>
-
-        <div class="stat">
-          মোট শিক্ষক
-          <strong id="teacherCount">0</strong>
-        </div>
-
-        <div class="stat">
-          মোট নোটিশ
-          <strong id="noticeCount">0</strong>
-        </div>
-
-        <div class="stat">
-          মোট প্রশ্নপত্র
-          <strong id="paperCount">0</strong>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- STUDENTS -->
-  <section id="students" class="page">
-    <div class="panel">
-      <h3 class="page-title">নতুন শিক্ষার্থী ভর্তি</h3>
-
-      <label>শিক্ষার্থীর নাম</label>
-      <input id="studentName" placeholder="সম্পূর্ণ নাম">
-
-      <div class="row">
-        <div>
-          <label>শ্রেণি</label>
-          <select id="studentClass">
-            <option value="">শ্রেণি নির্বাচন</option>
-            <option>৬</option>
-            <option>৭</option>
-            <option>৮</option>
-            <option>৯</option>
-            <option>১০</option>
-          </select>
-        </div>
-
-        <div>
-          <label>রোল</label>
-          <input id="studentRoll" placeholder="রোল নম্বর">
-        </div>
-      </div>
-
-      <label>শিক্ষার্থীর ছবি</label>
-      <input id="studentPhoto" type="file" accept="image/*">
-      <p class="small">ছবি স্বয়ংক্রিয়ভাবে ছোট করে সংরক্ষণ করা হবে।</p>
-
-      <button id="addStudent">শিক্ষার্থী সংরক্ষণ</button>
-    </div>
-
-    <div class="panel">
-      <h3>শিক্ষার্থী তালিকা</h3>
-      <div id="studentList"></div>
-    </div>
-
-    <div class="panel">
-      <h3>শিক্ষার্থী আইডি কার্ড</h3>
-      <div id="studentIdCard"></div>
-      <button id="printStudentId">আইডি কার্ড প্রিন্ট</button>
-    </div>
-  </section>
-
-  <!-- TEACHERS -->
-  <section id="teachers" class="page">
-    <div class="panel">
-      <h3 class="page-title">শিক্ষক তথ্য সংরক্ষণ</h3>
-
-      <label>শিক্ষকের নাম</label>
-      <input id="teacherName">
-
-      <label>বিষয়</label>
-      <input id="teacherSubject">
-
-      <label>ইমেইল</label>
-      <input id="teacherEmail" type="email">
-
-      <button id="addTeacher">শিক্ষক সংরক্ষণ</button>
-    </div>
-
-    <div class="panel">
-      <h3>শিক্ষক তালিকা</h3>
-      <div id="teacherList"></div>
-    </div>
-  </section>
-
-  <!-- ATTENDANCE -->
-  <section id="attendance" class="page">
-    <div class="panel">
-      <h3 class="page-title">দৈনিক শিক্ষার্থী উপস্থিতি</h3>
-
-      <label>তারিখ</label>
-      <input id="attendanceDate" type="date">
-
-      <label>শ্রেণি</label>
-      <select id="attendanceClass">
-        <option value="">শ্রেণি নির্বাচন</option>
-        <option>৬</option>
-        <option>৭</option>
-        <option>৮</option>
-        <option>৯</option>
-        <option>১০</option>
-      </select>
-
-      <label>রোল</label>
-      <input id="attendanceRoll" placeholder="রোল নম্বর">
-
-      <label>উপস্থিতির অবস্থা</label>
-      <select id="attendanceStatus">
-        <option value="">নির্বাচন করুন</option>
-        <option>উপস্থিত</option>
-        <option>অনুপস্থিত</option>
-      </select>
-
-      <button id="saveAttendance">উপস্থিতি সংরক্ষণ</button>
-    </div>
-
-    <div class="panel">
-      <h3>উপস্থিতির তালিকা</h3>
-      <div class="table-wrap" id="attendanceList"></div>
-    </div>
-  </section>
-
-  <!-- ATTENDANCE REPORT -->
-  <section id="report" class="page">
-    <div class="panel">
-      <h3 class="page-title">উপস্থিতি রিপোর্ট</h3>
-
-      <label>মাস নির্বাচন</label>
-      <input id="reportMonth" type="month">
-
-      <button id="showReport">রিপোর্ট দেখুন</button>
-      <button id="printReport">প্রিন্ট</button>
-
-      <div id="reportResult"></div>
-    </div>
-  </section>
-
-  <!-- QUESTIONS -->
-  <section id="questions" class="page">
-    <div class="panel">
-      <h3 class="page-title">প্রশ্নপত্র তৈরি</h3>
-
-      <label>পরীক্ষার নাম</label>
-      <select id="examName">
-        <option value="">পরীক্ষা নির্বাচন</option>
-        <option>প্রথম সাময়িক</option>
-        <option>অর্ধবার্ষিক</option>
-        <option>বার্ষিক</option>
-        <option>নির্বাচনী</option>
-      </select>
-
-      <div class="row">
-        <div>
-          <label>শ্রেণি</label>
-          <select id="questionClass">
-            <option value="">শ্রেণি</option>
-            <option>৬</option>
-            <option>৭</option>
-            <option>৮</option>
-            <option>৯</option>
-            <option>১০</option>
-          </select>
-        </div>
-
-        <div>
-          <label>বিষয়</label>
-          <input id="questionSubject" placeholder="বিষয়ের নাম">
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label>পরীক্ষার তারিখ</label>
-          <input id="examDate" type="date">
-        </div>
-        <div>
-          <label>পরীক্ষার সময়</label>
-          <input id="examTime" type="text" placeholder="যেমন: সকাল ১০টা">
-        </div>
-        <div>
-          <label>পূর্ণ নম্বর</label>
-          <input id="fullMarks" type="number">
-        </div>
-      </div>
-
-      <hr>
-
-      <label>প্রশ্নের ধরন</label>
-      <select id="questionType">
-        <option value="short">সংক্ষিপ্ত প্রশ্ন</option>
-        <option value="creative">সৃজনশীল প্রশ্ন</option>
-        <option value="mcq">MCQ</option>
-      </select>
-
-      <label>প্রশ্ন লিখুন</label>
-      <textarea id="questionText"></textarea>
-
-      <label>প্রশ্নের নম্বর</label>
-      <input id="questionMarks" type="number">
-
-      <div id="mcqOptions">
-        <label>অপশন A</label>
-        <input id="optionA">
-
-        <label>অপশন B</label>
-        <input id="optionB">
-
-        <label>অপশন C</label>
-        <input id="optionC">
-
-        <label>অপশন D</label>
-        <input id="optionD">
-      </div>
-
-      <button id="addQuestion">প্রশ্ন যোগ করুন</button>
-
-      <div class="panel">
-        <h3>তৈরি করা প্রশ্ন</h3>
-        <div id="questionDraftList"></div>
-      </div>
-
-      <button id="submitQuestionPaper" class="green">
-        প্রশ্নপত্র জমা দিন
-      </button>
-    </div>
-  </section>
-
-  <!-- MY PAPERS -->
-  <section id="myPapers" class="page">
-    <div class="panel">
-      <h3 class="page-title">আমার প্রশ্নপত্র</h3>
-      <div id="myQuestionPapers"></div>
-    </div>
-  </section>
-
-  <!-- PAPER REVIEW -->
-  <section id="review" class="page">
-    <div class="panel">
-      <h3 class="page-title">শিক্ষকদের জমা দেওয়া প্রশ্নপত্র</h3>
-      <div id="pendingQuestion"></div>
-    </div>
-  </section>
-
-  <!-- FEES -->
-  <section id="fees" class="page">
-    <div class="panel">
-      <h3 class="page-title">শিক্ষার্থীর ফি আদায়</h3>
-
-      <label>ভর্তি কোড</label>
-      <input id="feeAdmissionCode" placeholder="শিক্ষার্থীর ভর্তি কোড">
-
-      <button id="feeFindStudent">শিক্ষার্থী খুঁজুন</button>
-
-      <div class="panel">
-        <p>নাম: <b id="feeStudentName"></b></p>
-        <p>শ্রেণি: <b id="feeClass"></b></p>
-        <p>রোল: <b id="feeRoll"></b></p>
-        <span id="feeStudentId" style="display:none"></span>
-      </div>
-
-      <label>ফি-এর বিবরণ</label>
-      <div id="feeItems"></div>
-
-      <button id="feeAddItem">ফি যোগ করুন</button>
-
-      <h3>মোট: <span id="feeGrandTotal">০ টাকা</span></h3>
-
-      <label>জমার পরিমাণ</label>
-      <input id="feePaid" type="number" min="0">
-
-      <label>তারিখ</label>
-      <input id="feeDate" type="date">
-
-      <label>মন্তব্য</label>
-      <input id="feeNote" placeholder="ঐচ্ছিক">
-
-      <button id="saveFee">ফি সংরক্ষণ ও রশিদ তৈরি</button>
-    </div>
-
-    <div class="panel">
-      <h3>টাকা জমার রশিদ</h3>
-      <div id="feeReceipt"></div>
-      <button id="printFeeReceipt">A4 রশিদ প্রিন্ট</button>
-    </div>
-  </section>
-
-  <!-- FEE REPORT -->
-  <section id="feeReport" class="page">
-    <div class="panel">
-      <h3 class="page-title">ফি আদায়ের রিপোর্ট</h3>
-
-      <label>মাস নির্বাচন</label>
-      <input id="feeReportMonth" type="month">
-
-      <button id="showFeeReport">রিপোর্ট দেখুন</button>
-      <button id="printFeeReport">প্রিন্ট</button>
-
-      <div class="grid">
-        <div class="stat">
-          মোট ফি
-          <strong id="feeReportTotal">০ টাকা</strong>
-        </div>
-        <div class="stat">
-          জমা
-          <strong id="feeReportPaid">০ টাকা</strong>
-        </div>
-        <div class="stat">
-          বাকি
-          <strong id="feeReportDue">০ টাকা</strong>
-        </div>
-      </div>
-
-      <div id="feeReportResult"></div>
-    </div>
-  </section>
-
-  <!-- NOTICES -->
-  <section id="notices" class="page">
-    <div class="panel">
-      <h3 class="page-title">নতুন নোটিশ প্রকাশ</h3>
-
-      <label>নোটিশের শিরোনাম</label>
-      <input id="noticeTitle">
-
-      <label>নোটিশের বিবরণ</label>
-      <textarea id="noticeText"></textarea>
-
-      <button id="publishNotice">নোটিশ প্রকাশ করুন</button>
-    </div>
-
-    <div class="panel">
-      <h3>প্রকাশিত নোটিশ</h3>
-      <div id="noticeList"></div>
-    </div>
-  </section>
-
-  <!-- RESULTS ADMIN -->
-  <section id="resultsAdmin" class="page">
-    <div class="panel">
-      <h3 class="page-title">পরীক্ষার ফলাফল তৈরি</h3>
-
-      <label>পরীক্ষার নাম</label>
-      <select id="resultExam">
-        <option value="">পরীক্ষা নির্বাচন</option>
-        <option>প্রথম সাময়িক</option>
-        <option>অর্ধবার্ষিক</option>
-        <option>বার্ষিক</option>
-        <option>নির্বাচনী</option>
-      </select>
-
-      <div class="row">
-        <div>
-          <label>বছর</label>
-          <input id="resultYear" type="number" placeholder="২০২৬">
-        </div>
-
-        <div>
-          <label>শ্রেণি</label>
-          <select id="resultClass">
-            <option value="">শ্রেণি নির্বাচন</option>
-            <option>৬</option>
-            <option>৭</option>
-            <option>৮</option>
-            <option>৯</option>
-            <option>১০</option>
-          </select>
-        </div>
-      </div>
-
-      <label>শিক্ষার্থীর নাম</label>
-      <input id="resultStudentName">
-
-      <label>রোল</label>
-      <input id="resultRoll">
-
-      <hr>
-
-      <h3>বিষয়ভিত্তিক নম্বর</h3>
-      <div id="resultSubjectRows"></div>
-
-      <button id="addResultSubject">বিষয় যোগ করুন</button>
-      <button id="saveStudentResult" class="green">ফলাফল সংরক্ষণ ও প্রকাশ</button>
-
-      <p id="resultAdminMessage"></p>
-    </div>
-  </section>
-
+<div class="panel"><div class="row"><div><b id="userInfo">ব্যবহারকারী</b></div><div style="text-align:right"><button id="logoutBtn" class="danger">লগআউট</button></div></div></div>
+<nav>
+<button data-page="dashboard">ড্যাশবোর্ড</button>
+<button data-page="students" class="admin-only">শিক্ষার্থী ভর্তি</button>
+<button data-page="teachers" class="admin-only">শিক্ষক</button>
+<button data-page="attendance" class="admin-only">উপস্থিতি</button>
+<button data-page="report" class="admin-only">উপস্থিতি রিপোর্ট</button>
+<button data-page="questions">প্রশ্ন তৈরি</button>
+<button data-page="myPapers">আমার প্রশ্নপত্র</button>
+<button data-page="review" class="admin-only">প্রশ্ন অনুমোদন</button>
+<button data-page="fees" class="admin-only">ফি আদায়</button>
+<button data-page="feeReport" class="admin-only">ফি রিপোর্ট</button>
+<button data-page="notices" class="admin-only">নোটিশ</button>
+<button data-page="resultsAdmin" class="admin-only">ফলাফল</button>
+</nav>
+
+<section id="dashboard" class="page"><div class="panel">
+<h3 class="page-title">ড্যাশবোর্ড</h3>
+<div class="grid">
+<div class="stat">মোট শিক্ষার্থী<strong id="studentCount">0</strong></div>
+<div class="stat">মোট শিক্ষক<strong id="teacherCount">0</strong></div>
+<div class="stat">মোট নোটিশ<strong id="noticeCount">0</strong></div>
+<div class="stat">মোট প্রশ্নপত্র<strong id="paperCount">0</strong></div>
+</div></div></section>
+
+<section id="students" class="page">
+<div class="panel">
+<h3 class="page-title">নতুন শিক্ষার্থী ভর্তি</h3>
+<label>শিক্ষার্থীর নাম</label><input id="studentName" placeholder="সম্পূর্ণ নাম">
+<div class="row">
+<div><label>শ্রেণি</label><select id="studentClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select></div>
+<div><label>রোল</label><input id="studentRoll" placeholder="রোল নম্বর"></div>
+</div>
+<label>অভিভাবকের মোবাইল নম্বর</label><input id="guardianPhone" type="tel" placeholder="01XXXXXXXXX">
+<label>শিক্ষার্থীর ছবি</label><input id="studentPhoto" type="file" accept="image/*">
+<p class="small">ছবি স্বয়ংক্রিয়ভাবে ছোট করে সংরক্ষণ করা হবে।</p>
+<button id="addStudent">শিক্ষার্থী সংরক্ষণ</button>
+</div>
+<div class="panel"><h3>শিক্ষার্থী তালিকা</h3><div id="studentList"></div></div>
+<div class="panel"><h3>শিক্ষার্থী আইডি কার্ড</h3><div id="studentIdCard"></div><button id="printStudentId">A4 পেপারে আইডি কার্ড প্রিন্ট</button><p class="small">কার্ডের সামনের ও পেছনের অংশ পাশাপাশি প্রিন্ট হবে।</p></div>
+</section>
+
+<section id="teachers" class="page">
+<div class="panel"><h3 class="page-title">শিক্ষক তথ্য সংরক্ষণ</h3>
+<label>শিক্ষকের নাম</label><input id="teacherName">
+<label>বিষয়</label><input id="teacherSubject">
+<label>ইমেইল</label><input id="teacherEmail" type="email">
+<button id="addTeacher">শিক্ষক সংরক্ষণ</button></div>
+<div class="panel"><h3>শিক্ষক তালিকা</h3><div id="teacherList"></div></div>
+</section>
+
+<section id="attendance" class="page">
+<div class="panel"><h3 class="page-title">দৈনিক শিক্ষার্থী উপস্থিতি</h3>
+<label>তারিখ</label><input id="attendanceDate" type="date">
+<label>শ্রেণি</label><select id="attendanceClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
+<label>রোল</label><input id="attendanceRoll" placeholder="রোল নম্বর">
+<label>উপস্থিতির অবস্থা</label><select id="attendanceStatus"><option value="">নির্বাচন করুন</option><option>উপস্থিত</option><option>অনুপস্থিত</option></select>
+<button id="saveAttendance">উপস্থিতি সংরক্ষণ</button></div>
+<div class="panel"><h3>উপস্থিতির তালিকা</h3><div class="table-wrap" id="attendanceList"></div></div>
+</section>
+
+<section id="report" class="page"><div class="panel">
+<h3 class="page-title">উপস্থিতি রিপোর্ট</h3><label>মাস নির্বাচন</label><input id="reportMonth" type="month">
+<button id="showReport">রিপোর্ট দেখুন</button><button id="printReport">প্রিন্ট</button><div id="reportResult"></div>
+</div></section>
+
+<section id="questions" class="page"><div class="panel">
+<h3 class="page-title">প্রশ্নপত্র তৈরি</h3>
+<label>পরীক্ষার নাম</label><select id="examName"><option value="">পরীক্ষা নির্বাচন</option><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select>
+<div class="row">
+<div><label>শ্রেণি</label><select id="questionClass"><option value="">শ্রেণি</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select></div>
+<div><label>বিষয়</label><input id="questionSubject" placeholder="বিষয়ের নাম"></div>
+</div>
+<div class="row">
+<div><label>পরীক্ষার তারিখ</label><input id="examDate" type="date"></div>
+<div><label>পরীক্ষার সময়</label><input id="examTime" placeholder="যেমন: সকাল ১০টা"></div>
+<div><label>পূর্ণ নম্বর</label><input id="fullMarks" type="number"></div>
+</div>
+<hr>
+<label>প্রশ্নের ধরন</label><select id="questionType"><option value="short">সংক্ষিপ্ত প্রশ্ন</option><option value="creative">সৃজনশীল প্রশ্ন</option><option value="mcq">MCQ</option></select>
+<label>প্রশ্ন লিখুন</label><textarea id="questionText"></textarea>
+<label>প্রশ্নের নম্বর</label><input id="questionMarks" type="number">
+<label>অপশন A</label><input id="optionA"><label>অপশন B</label><input id="optionB"><label>অপশন C</label><input id="optionC"><label>অপশন D</label><input id="optionD">
+<button id="addQuestion">প্রশ্ন যোগ করুন</button>
+<div class="panel"><h3>তৈরি করা প্রশ্ন</h3><div id="questionDraftList"></div></div>
+<button id="submitQuestionPaper" class="green">প্রশ্নপত্র জমা দিন</button>
+</div></section>
+
+<section id="myPapers" class="page"><div class="panel"><h3 class="page-title">আমার প্রশ্নপত্র</h3><div id="myQuestionPapers"></div></div></section>
+<section id="review" class="page"><div class="panel"><h3 class="page-title">শিক্ষকদের জমা দেওয়া প্রশ্নপত্র</h3><div id="pendingQuestion"></div></div></section>
+
+<section id="fees" class="page"><div class="panel">
+<h3 class="page-title">শিক্ষার্থীর ফি আদায়</h3>
+<label>ভর্তি কোড</label><input id="feeAdmissionCode" placeholder="শিক্ষার্থীর ভর্তি কোড">
+<button id="feeFindStudent">শিক্ষার্থী খুঁজুন</button>
+<div class="panel"><p>নাম: <b id="feeStudentName"></b></p><p>শ্রেণি: <b id="feeClass"></b></p><p>রোল: <b id="feeRoll"></b></p><span id="feeStudentId" style="display:none"></span></div>
+<label>ফি-এর বিবরণ</label><div id="feeItems"></div><button id="feeAddItem">ফি যোগ করুন</button>
+<h3>মোট: <span id="feeGrandTotal">০ টাকা</span></h3>
+<label>জমার পরিমাণ</label><input id="feePaid" type="number" min="0">
+<label>তারিখ</label><input id="feeDate" type="date">
+<label>মন্তব্য</label><input id="feeNote" placeholder="ঐচ্ছিক">
+<button id="saveFee">ফি সংরক্ষণ ও রশিদ তৈরি</button>
+</div>
+<div class="panel"><h3>টাকা জমার রশিদ</h3><div id="feeReceipt"></div><button id="printFeeReceipt">A4 রশিদ প্রিন্ট</button></div>
+</section>
+
+<section id="feeReport" class="page"><div class="panel">
+<h3 class="page-title">ফি আদায়ের রিপোর্ট</h3><label>মাস নির্বাচন</label><input id="feeReportMonth" type="month">
+<button id="showFeeReport">রিপোর্ট দেখুন</button><button id="printFeeReport">প্রিন্ট</button>
+<div class="grid">
+<div class="stat">মোট ফি<strong id="feeReportTotal">০ টাকা</strong></div>
+<div class="stat">জমা<strong id="feeReportPaid">০ টাকা</strong></div>
+<div class="stat">বাকি<strong id="feeReportDue">০ টাকা</strong></div>
+</div><div id="feeReportResult"></div>
+</div></section>
+
+<section id="notices" class="page"><div class="panel">
+<h3 class="page-title">নতুন নোটিশ প্রকাশ</h3><label>নোটিশের শিরোনাম</label><input id="noticeTitle">
+<label>নোটিশের বিবরণ</label><textarea id="noticeText"></textarea><button id="publishNotice">নোটিশ প্রকাশ করুন</button>
+</div><div class="panel"><h3>প্রকাশিত নোটিশ</h3><div id="noticeList"></div></div></section>
+
+<section id="resultsAdmin" class="page"><div class="panel">
+<h3 class="page-title">পরীক্ষার ফলাফল তৈরি</h3>
+<label>পরীক্ষার নাম</label><select id="resultExam"><option value="">পরীক্ষা নির্বাচন</option><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select>
+<div class="row">
+<div><label>বছর</label><input id="resultYear" type="number" placeholder="২০২৬"></div>
+<div><label>শ্রেণি</label><select id="resultClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select></div>
+</div>
+<label>শিক্ষার্থীর নাম</label><input id="resultStudentName">
+<label>রোল</label><input id="resultRoll">
+<hr><h3>বিষয়ভিত্তিক নম্বর</h3><div id="resultSubjectRows"></div>
+<button id="addResultSubject">বিষয় যোগ করুন</button><button id="saveStudentResult" class="green">ফলাফল সংরক্ষণ ও প্রকাশ</button>
+<p id="resultAdminMessage"></p>
+</div></section>
 </div>
 </div>
-
-<footer>
-  ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার
-</footer>
-
+<footer>ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</footer>
 <script type="module" src="script.js"></script>
-
 </body>
 </html>
