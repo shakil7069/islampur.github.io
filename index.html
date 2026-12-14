@@ -3,71 +3,192 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091326">
 <title>ইসলামপুর উচ্চ বিদ্যালয় | Management Portal</title>
+
 <style>
 :root{
- --bg:#091326;--panel:#111f38;--panel2:#172944;
- --gold:#d8b66b;--text:#f4f1e9;--muted:#aab6c8;
- --border:#293b57;--green:#3eb58a;--red:#e87979;
+ --bg:#091326;
+ --panel:#111f38;
+ --panel2:#172944;
+ --gold:#d8b66b;
+ --text:#f4f1e9;
+ --muted:#aab6c8;
+ --border:#293b57;
+ --green:#3eb58a;
+ --red:#e87979;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,"Noto Sans Bengali",sans-serif}
-header{background:#101e35;border-bottom:1px solid var(--border);
- padding:18px 22px;display:flex;justify-content:space-between;
- align-items:center;gap:12px;flex-wrap:wrap}
+html,body{
+ margin:0;
+ width:100%;
+ max-width:100%;
+ min-height:100%;
+ overflow-x:hidden;
+}
+body{
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+header{
+ background:#101e35;
+ border-bottom:1px solid var(--border);
+ padding:15px 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:45px;height:45px;border-radius:12px;background:var(--gold);
- color:#101e35;display:grid;place-items:center;font-weight:bold;font-size:20px}
+.logo{
+ width:45px;height:45px;border-radius:12px;
+ background:var(--gold);color:#101e35;
+ display:grid;place-items:center;
+ font-weight:bold;font-size:20px;
+}
 h1{font-size:19px;margin:0;color:var(--gold)}
 .sub{font-size:12px;color:var(--muted);margin-top:5px}
-button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;
- font-weight:bold}
+button{
+ cursor:pointer;border:0;border-radius:8px;
+ padding:11px 15px;font-weight:bold;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 .gold{background:var(--gold);color:#152139}
 .darkbtn{background:#263a58;color:white}
 .danger{background:#642f3b;color:white}
-.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 80px)}
-aside{background:#0d1a30;border-right:1px solid var(--border);padding:20px}
-.menu-title{font-size:11px;color:var(--gold);letter-spacing:1px;margin:15px 10px}
-.menu button{width:100%;text-align:left;background:transparent;color:#c4cedd;
- margin:3px 0;padding:12px}
-.menu button:hover,.menu button.active{background:#1d304c;color:var(--gold)}
-main{padding:25px;max-width:1250px;width:100%;margin:auto}
-.panel{background:var(--panel);border:1px solid var(--border);
- border-radius:14px;padding:22px;margin-bottom:18px}
+.layout{
+ display:grid;
+ grid-template-columns:245px minmax(0,1fr);
+ min-height:calc(100vh - 80px);
+ width:100%;
+}
+aside{
+ background:#0d1a30;
+ border-right:1px solid var(--border);
+ padding:18px 12px;
+ min-width:0;
+}
+.menu-title{
+ font-size:11px;color:var(--gold);
+ letter-spacing:1px;margin:15px 10px;
+}
+.menu button{
+ display:block;width:100%;text-align:left;
+ background:transparent;color:#c4cedd;
+ margin:3px 0;padding:12px;
+ font-size:14px;
+}
+.menu button:hover,.menu button.active{
+ background:#1d304c;color:var(--gold);
+}
+main{
+ padding:24px;
+ width:100%;
+ max-width:1300px;
+ min-width:0;
+ margin:0 auto;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:22px;
+ margin-bottom:18px;
+ min-width:0;
+ max-width:100%;
+}
 h2{font-size:21px;margin:0 0 15px;color:var(--gold)}
 h3{margin:0 0 10px}
 p{color:var(--muted);line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.stat{background:var(--panel2);border:1px solid var(--border);
- border-radius:12px;padding:20px}
-.stat strong{font-size:25px;color:var(--gold);display:block;margin-top:12px}
-input,select{width:100%;padding:13px;margin:7px 0 15px;
- border:1px solid var(--border);border-radius:8px;background:#0b1830;
- color:white;outline:none}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:14px;
+}
+.stat{
+ background:var(--panel2);
+ border:1px solid var(--border);
+ border-radius:12px;padding:19px;
+}
+.stat strong{
+ font-size:25px;color:var(--gold);
+ display:block;margin-top:12px;
+}
+input,select{
+ display:block;width:100%;
+ padding:13px;margin:7px 0 15px;
+ border:1px solid var(--border);
+ border-radius:8px;
+ background:#0b1830;color:white;
+ outline:none;font-size:15px;
+}
+input:focus,select:focus{border-color:var(--gold)}
 label{font-size:13px;color:#c4cedd}
-.form{max-width:470px;margin:25px auto}
+.form{max-width:470px;margin:20px auto}
 .hidden{display:none!important}
-.notice{padding:13px;border:1px solid var(--border);border-radius:9px;margin:10px 0}
-.badge{display:inline-block;background:#493e25;color:#f1d38e;
- padding:5px 9px;border-radius:20px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:12px;border-bottom:1px solid var(--border);text-align:left}
-th{color:var(--gold)}
+.page{width:100%;min-width:0}
+.badge{
+ display:inline-block;background:#493e25;
+ color:#f1d38e;padding:5px 9px;
+ border-radius:20px;font-size:12px;
+}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{
+ padding:13px;border:1px solid var(--border);
+ border-radius:9px;margin:10px 0;
+ overflow-wrap:anywhere;
+}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{
+ padding:12px;border-bottom:1px solid var(--border);
+ text-align:left;
+}
+th{color:var(--gold)}
+#message{
+ display:none;padding:12px;margin:12px;
+ border-radius:8px;background:#263a58;
+ color:white;white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
-#message{padding:12px;border-radius:8px;margin:12px 0;display:none;
- background:#263a58;color:white;white-space:pre-wrap}
+hr{border:0;border-top:1px solid var(--border)}
 @media(max-width:700px){
- .layout{grid-template-columns:1fr}
- aside{border-right:0;border-bottom:1px solid var(--border)}
- .menu{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
- main{padding:14px}
- header{padding:14px}
+ header{padding:13px}
+ .layout{display:flex;flex-direction:column;width:100%}
+ aside{
+  width:100%;padding:9px;
+  border-right:0;border-bottom:1px solid var(--border);
+ }
+ .menu{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:3px;
+ }
+ .menu button{
+  width:100%;min-width:0;
+  font-size:12px;padding:11px 6px;
+  text-align:center;
+  overflow-wrap:anywhere;
+ }
+ .menu-title{margin:10px}
+ main{width:100%;padding:12px;margin:0}
+ .panel{padding:15px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{padding:13px}
+ .stat strong{font-size:21px}
+ h1{font-size:16px}
+ h2{font-size:19px}
+ .form{width:100%;margin:0 auto}
+}
+@media(max-width:360px){
+ .grid{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -87,6 +208,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 <div id="message"></div>
 
 <div class="layout">
+
 <aside>
  <div class="menu-title">MAIN MENU</div>
  <div class="menu">
@@ -101,7 +223,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
   <button onclick="showSection('cards',this)">▣ আইডি কার্ড</button>
   <button onclick="showSection('admit',this)">▣ অ্যাডমিট কার্ড</button>
   <button onclick="showSection('notices',this)">▤ নোটিশ</button>
-  <button id="approvalMenu" class="hidden" onclick="showSection('approvals',this)">✓ অ্যাকাউন্ট অনুমোদন</button>
+  <button id="approvalMenu" class="hidden"
+   onclick="showSection('approvals',this)">✓ অ্যাকাউন্ট অনুমোদন</button>
  </div>
  <div class="menu-title">ACCOUNT</div>
  <div class="menu">
@@ -111,79 +234,112 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 </aside>
 
 <main>
- <section id="dashboard" class="page">
-  <div class="panel">
-   <h2>স্বাগতম</h2>
-   <p>ইসলামপুর উচ্চ বিদ্যালয়ের সকল কার্যক্রম একটি পোর্টালে পরিচালনা করুন।</p>
-   <span class="badge" id="roleBadge">অতিথি</span>
-  </div>
-  <div class="grid">
-   <div class="stat">শিক্ষার্থী<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-   <div class="stat">শিক্ষক<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-   <div class="stat">আজকের হাজিরা<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-   <div class="stat">মোট ফি<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-  </div>
-  <div class="panel" style="margin-top:18px">
-   <h2>পোর্টাল পরিচিতি</h2>
-   <p>এখানে শিক্ষার্থী ভর্তি, শিক্ষক ব্যবস্থাপনা, হাজিরা, ফি, পরীক্ষা, ফলাফল, আইডি কার্ড, অ্যাডমিট কার্ড ও নোটিশ ব্যবস্থাপনার সুবিধা যুক্ত হবে।</p>
-  </div>
- </section>
 
- <section id="auth" class="page hidden">
-  <div class="panel form">
-   <h2>অ্যাকাউন্ট লগইন</h2>
-   <label>ইমেইল</label>
-   <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
-   <label>পাসওয়ার্ড</label>
-   <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
-   <button class="gold" id="loginBtn">লগইন করুন</button>
-   <hr style="border-color:var(--border);margin:22px 0">
-   <h2>নতুন অ্যাকাউন্ট তৈরি</h2>
-   <label>আপনার নাম</label>
-   <input id="signupName" placeholder="সম্পূর্ণ নাম">
-   <label>মোবাইল নম্বর</label>
-   <input id="signupPhone" type="tel" placeholder="মোবাইল নম্বর">
-   <label>ইমেইল</label>
-   <input id="signupEmail" type="email" placeholder="ইমেইল">
-   <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-   <input id="signupPassword" type="password" placeholder="নতুন পাসওয়ার্ড">
-   <label>অ্যাকাউন্টের ধরন</label>
-   <select id="signupRole">
-    <option value="teacher">শিক্ষক</option>
-    <option value="student">শিক্ষার্থী</option>
-    <option value="guardian">অভিভাবক</option>
-   </select>
-   <button class="gold" id="signupBtn">সাইন আপ করুন</button>
-   <p>সাইন আপের পর ইমেইল যাচাই করতে হবে। এরপর অ্যাডমিন অনুমোদন দেবেন।</p>
-  </div>
- </section>
+<section id="dashboard" class="page">
+ <div class="panel">
+  <h2>স্বাগতম</h2>
+  <p>ইসলামপুর উচ্চ বিদ্যালয়ের সকল কার্যক্রম একটি পোর্টালে পরিচালনা করুন।</p>
+  <span class="badge" id="roleBadge">অতিথি</span>
+ </div>
+ <div class="grid">
+  <div class="stat">শিক্ষার্থী<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
+  <div class="stat">শিক্ষক<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
+  <div class="stat">আজকের হাজিরা<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
+  <div class="stat">মোট ফি<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
+ </div>
+ <div class="panel" style="margin-top:18px">
+  <h2>পোর্টাল পরিচিতি</h2>
+  <p>এখানে শিক্ষার্থী ভর্তি, শিক্ষক ব্যবস্থাপনা, হাজিরা, ফি, পরীক্ষা, ফলাফল, আইডি কার্ড, অ্যাডমিট কার্ড ও নোটিশ ব্যবস্থাপনার সুবিধা যুক্ত হবে।</p>
+ </div>
+</section>
 
- <section id="approvals" class="page hidden">
-  <div class="panel">
-   <h2>অ্যাকাউন্ট অনুমোদন</h2>
-   <p>নতুন আবেদনগুলো যাচাই করে অনুমোদন বা বাতিল করুন।</p>
-   <button class="gold" id="refreshBtn">তালিকা রিফ্রেশ</button>
-   <div id="approvalList"></div>
-  </div>
- </section>
+<section id="auth" class="page hidden">
+ <div class="panel form">
+  <h2>অ্যাকাউন্ট লগইন</h2>
+  <label>ইমেইল</label>
+  <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
+  <label>পাসওয়ার্ড</label>
+  <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+  <button class="gold" id="loginBtn">লগইন করুন</button>
 
- <section id="profile" class="page hidden">
-  <div class="panel">
-   <h2>আমার অ্যাকাউন্ট</h2>
-   <div id="profileInfo">লগইন করলে অ্যাকাউন্টের তথ্য দেখা যাবে।</div>
-  </div>
- </section>
+  <hr style="margin:22px 0">
+  <h2>নতুন অ্যাকাউন্ট তৈরি</h2>
+  <label>আপনার নাম</label>
+  <input id="signupName" placeholder="সম্পূর্ণ নাম">
+  <label>মোবাইল নম্বর</label>
+  <input id="signupPhone" type="tel" placeholder="মোবাইল নম্বর">
+  <label>ইমেইল</label>
+  <input id="signupEmail" type="email" placeholder="ইমেইল">
+  <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+  <input id="signupPassword" type="password" placeholder="নতুন পাসওয়ার্ড">
+  <label>অ্যাকাউন্টের ধরন</label>
+  <select id="signupRole">
+   <option value="teacher">শিক্ষক</option>
+   <option value="student">শিক্ষার্থী</option>
+   <option value="guardian">অভিভাবক</option>
+  </select>
+  <button class="gold" id="signupBtn">সাইন আপ করুন</button>
+  <p>সাইন আপের পর ইমেইল যাচাই করতে হবে। এরপর অ্যাডমিন অনুমোদন দেবেন।</p>
+ </div>
+</section>
 
- <section id="students" class="page hidden"><div class="panel"><h2>শিক্ষার্থী ব্যবস্থাপনা</h2><p>শিক্ষার্থী ভর্তি, তথ্য, শ্রেণি ও রোল ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="teachers" class="page hidden"><div class="panel"><h2>শিক্ষক ও কর্মচারী</h2><p>শিক্ষক নিয়োগ, তথ্য ও বেতন ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="attendance" class="page hidden"><div class="panel"><h2>হাজিরা ব্যবস্থাপনা</h2><p>দৈনিক হাজিরা ও রিপোর্ট পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="fees" class="page hidden"><div class="panel"><h2>বেতন ও ফি</h2><p>ফি আদায় ও ডিজিটাল রসিদ পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="accounts" class="page hidden"><div class="panel"><h2>আয়-ব্যয়ের হিসাব</h2><p>বিদ্যালয়ের হিসাব ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="exams" class="page hidden"><div class="panel"><h2>পরীক্ষা ও প্রশ্নপত্র</h2><p>প্রশ্ন তৈরি, সংরক্ষণ ও প্রিন্ট পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="results" class="page hidden"><div class="panel"><h2>ফলাফল</h2><p>নম্বর এন্ট্রি ও ফলাফল প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="cards" class="page hidden"><div class="panel"><h2>আইডি কার্ড</h2><p>শিক্ষার্থী ও শিক্ষকদের আইডি কার্ড পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="admit" class="page hidden"><div class="panel"><h2>অ্যাডমিট কার্ড</h2><p>পরীক্ষার প্রবেশপত্র তৈরি ও প্রিন্ট পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
- <section id="notices" class="page hidden"><div class="panel"><h2>নোটিশ বোর্ড</h2><p>বিদ্যালয়ের নোটিশ প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div></section>
+<section id="approvals" class="page hidden">
+ <div class="panel">
+  <h2>অ্যাকাউন্ট অনুমোদন</h2>
+  <p>নতুন আবেদনগুলো যাচাই করে অনুমোদন বা বাতিল করুন।</p>
+  <button class="gold" id="refreshBtn">তালিকা রিফ্রেশ</button>
+  <div id="approvalList"></div>
+ </div>
+</section>
+
+<section id="profile" class="page hidden">
+ <div class="panel">
+  <h2>আমার অ্যাকাউন্ট</h2>
+  <div id="profileInfo">লগইন করলে অ্যাকাউন্টের তথ্য দেখা যাবে।</div>
+ </div>
+</section>
+
+<section id="students" class="page hidden">
+ <div class="panel"><h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
+ <p>শিক্ষার্থী ভর্তি ও তথ্য এন্ট্রি পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="teachers" class="page hidden">
+ <div class="panel"><h2>শিক্ষক ও কর্মচারী</h2>
+ <p>শিক্ষক ও কর্মচারীদের তথ্য পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="attendance" class="page hidden">
+ <div class="panel"><h2>হাজিরা ব্যবস্থাপনা</h2>
+ <p>দৈনিক হাজিরা ও রিপোর্ট পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="fees" class="page hidden">
+ <div class="panel"><h2>বেতন ও ফি</h2>
+ <p>ফি আদায় ও ডিজিটাল রসিদ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="accounts" class="page hidden">
+ <div class="panel"><h2>আয়-ব্যয়ের হিসাব</h2>
+ <p>বিদ্যালয়ের হিসাব ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="exams" class="page hidden">
+ <div class="panel"><h2>পরীক্ষা ও প্রশ্নপত্র</h2>
+ <p>প্রশ্ন তৈরি ও প্রিন্ট পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="results" class="page hidden">
+ <div class="panel"><h2>ফলাফল</h2>
+ <p>নম্বর এন্ট্রি ও ফলাফল প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="cards" class="page hidden">
+ <div class="panel"><h2>আইডি কার্ড</h2>
+ <p>আইডি কার্ড তৈরি পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="admit" class="page hidden">
+ <div class="panel"><h2>অ্যাডমিট কার্ড</h2>
+ <p>পরীক্ষার প্রবেশপত্র পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+<section id="notices" class="page hidden">
+ <div class="panel"><h2>নোটিশ বোর্ড</h2>
+ <p>নোটিশ প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+</section>
+
 </main>
 </div>
 
@@ -191,13 +347,16 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import {
- getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
- sendEmailVerification,signOut,onAuthStateChanged
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,sendEmailVerification,
+ signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import {
- getFirestore,doc,setDoc,getDoc,collection,getDocs,
- updateDoc,serverTimestamp
+ getFirestore,doc,setDoc,getDoc,collection,
+ getDocs,updateDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -211,7 +370,6 @@ const firebaseConfig={
  measurementId:"G-CYFVXT35ZF"
 };
 
-// Firebase Authentication-এ এই ইমেইলটি অ্যাডমিন হিসেবে ব্যবহার হবে।
 const ADMIN_EMAIL="mdshafayet372@gmail.com";
 
 const app=initializeApp(firebaseConfig);
@@ -220,8 +378,10 @@ const db=getFirestore(app);
 
 let currentUser=null;
 let currentProfile=null;
+let signupInProgress=false;
 
 const $=id=>document.getElementById(id);
+
 function message(text){
  const el=$("message");
  el.textContent=text;
@@ -231,11 +391,14 @@ function message(text){
 function clearMessage(){
  $("message").style.display="none";
 }
+
 window.showSection=(id,btn)=>{
- document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
- $(id).classList.remove("hidden");
- document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ const page=$(id);
+ if(page)page.classList.remove("hidden");
+ document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
  if(btn)btn.classList.add("active");
+ window.scrollTo(0,0);
 };
 
 $("loginBtn").onclick=async()=>{
@@ -245,7 +408,9 @@ $("loginBtn").onclick=async()=>{
  if(!email||!password)return message("ইমেইল ও পাসওয়ার্ড লিখুন।");
  try{
   await signInWithEmailAndPassword(auth,email,password);
- }catch(e){message("লগইন সমস্যা: "+e.message);}
+ }catch(e){
+  message("লগইন সমস্যা: "+e.message);
+ }
 };
 
 $("signupBtn").onclick=async()=>{
@@ -254,32 +419,55 @@ $("signupBtn").onclick=async()=>{
  const phone=$("signupPhone").value.trim();
  const email=$("signupEmail").value.trim();
  const password=$("signupPassword").value;
- const requestedRole=$("signupRole").value;
+ const role=$("signupRole").value;
+
  if(!name||!phone||!email||!password)
   return message("সব তথ্য পূরণ করুন।");
- if(password.length<6)return message("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+
+ if(password.length<6)
+  return message("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+
  if(email.toLowerCase()===ADMIN_EMAIL.toLowerCase())
   return message("অ্যাডমিন অ্যাকাউন্ট সাধারণ সাইন আপ দিয়ে তৈরি করবেন না।");
+
  try{
+  signupInProgress=true;
   const credential=await createUserWithEmailAndPassword(auth,email,password);
+
   await setDoc(doc(db,"users",credential.user.uid),{
-   name,phone,email,requestedRole,
-   role:requestedRole,
+   name:name,
+   phone:phone,
+   email:email,
+   requestedRole:role,
+   role:role,
    status:"pending",
    createdAt:serverTimestamp()
   });
+
   await sendEmailVerification(credential.user);
+  signupInProgress=false;
   await signOut(auth);
+
   message("সাইন আপ সফল হয়েছে। আপনার ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে। ইমেইল যাচাইয়ের পর অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।");
- }catch(e){message("সাইন আপ সমস্যা: "+e.message);}
+
+ }catch(e){
+  signupInProgress=false;
+  message("সাইন আপ সমস্যা: "+e.message);
+ }
 };
 
 $("logoutBtn").onclick=async()=>{
- await signOut(auth);
- message("আপনি লগআউট করেছেন।");
+ try{
+  await signOut(auth);
+  message("আপনি লগআউট করেছেন।");
+ }catch(e){
+  message(e.message);
+ }
 };
 
 onAuthStateChanged(auth,async user=>{
+ if(signupInProgress)return;
+
  currentUser=user;
  currentProfile=null;
  $("logoutBtn").classList.toggle("hidden",!user);
@@ -293,7 +481,7 @@ onAuthStateChanged(auth,async user=>{
  }
 
  try{
-  if(user.emailVerified===false){
+  if(!user.emailVerified){
    message("আপনার ইমেইল এখনো যাচাই হয়নি। ইমেইলের verification link খুলে যাচাই করুন।");
    await signOut(auth);
    return;
@@ -305,21 +493,23 @@ onAuthStateChanged(auth,async user=>{
 
   if(isAdmin){
    await setDoc(userRef,{
-    name:"সিস্টেম অ্যাডমিন",email:user.email,
-    role:"admin",status:"approved"
+    name:"সিস্টেম অ্যাডমিন",
+    email:user.email,
+    role:"admin",
+    status:"approved"
    },{merge:true});
    snap=await getDoc(userRef);
   }
 
   if(!snap.exists()){
-   message("আপনার অ্যাকাউন্টের তথ্য পাওয়া যায়নি। আবার সাইন আপ করুন বা অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
+   message("অ্যাকাউন্টের তথ্য পাওয়া যায়নি। আবার সাইন আপ করুন অথবা অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
    await signOut(auth);
    return;
   }
 
   currentProfile=snap.data();
 
-  if(!isAdmin && currentProfile.status!=="approved"){
+  if(!isAdmin&&currentProfile.status!=="approved"){
    message("আপনার অ্যাকাউন্ট এখনো অ্যাডমিন অনুমোদন করেননি। অনুমোদনের পর লগইন করতে পারবেন।");
    await signOut(auth);
    return;
@@ -336,14 +526,18 @@ onAuthStateChanged(auth,async user=>{
    $("approvalMenu").classList.remove("hidden");
    await loadApprovals();
   }
+
   clearMessage();
+
  }catch(e){
   message("অ্যাকাউন্ট যাচাই সমস্যা: "+e.message);
  }
 });
 
 async function loadApprovals(){
- if(!currentUser||currentUser.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
+ if(!currentUser ||
+    currentUser.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
+
  try{
   const snap=await getDocs(collection(db,"users"));
   const list=$("approvalList");
@@ -353,54 +547,74 @@ async function loadApprovals(){
   snap.forEach(item=>{
    const d=item.data();
    if(d.status!=="pending")return;
+
    count++;
    const div=document.createElement("div");
    div.className="notice";
+
    const title=document.createElement("strong");
    title.textContent=(d.name||"নাম নেই")+" — "+(d.requestedRole||"");
+
    const details=document.createElement("p");
    details.textContent=(d.email||"")+" | "+(d.phone||"");
+
    const approve=document.createElement("button");
    approve.className="gold";
    approve.textContent="অনুমোদন";
    approve.onclick=()=>approveUser(item.id,d.requestedRole);
+
    const reject=document.createElement("button");
    reject.className="danger";
    reject.textContent="বাতিল";
    reject.onclick=()=>rejectUser(item.id);
+
    const actions=document.createElement("div");
    actions.className="actions";
    actions.append(approve,reject);
+
    div.append(title,details,actions);
    list.append(div);
   });
+
   if(count===0)list.textContent="নতুন কোনো আবেদন নেই।";
- }catch(e){message("আবেদন তালিকা দেখা যায়নি: "+e.message);}
+
+ }catch(e){
+  message("আবেদন তালিকা দেখা যায়নি: "+e.message);
+ }
 }
 
 async function approveUser(uid,role){
  if(!["teacher","student","guardian"].includes(role))return;
+
  try{
   await updateDoc(doc(db,"users",uid),{
-   status:"approved",role,approvedAt:serverTimestamp()
+   status:"approved",
+   role:role,
+   approvedAt:serverTimestamp()
   });
   message("অ্যাকাউন্ট অনুমোদন করা হয়েছে।");
   await loadApprovals();
- }catch(e){message("অনুমোদন সমস্যা: "+e.message);}
+ }catch(e){
+  message("অনুমোদন সমস্যা: "+e.message);
+ }
 }
 
 async function rejectUser(uid){
  if(!confirm("এই আবেদনটি বাতিল করবেন?"))return;
+
  try{
   await updateDoc(doc(db,"users",uid),{
    status:"rejected"
   });
   message("আবেদন বাতিল করা হয়েছে।");
   await loadApprovals();
- }catch(e){message("বাতিল করা যায়নি: "+e.message);}
+ }catch(e){
+  message("বাতিল করা যায়নি: "+e.message);
+ }
 }
 
 $("refreshBtn").onclick=loadApprovals;
+
 showSection("dashboard",document.querySelector(".menu button"));
 </script>
 </body>
