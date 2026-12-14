@@ -132,10 +132,41 @@ async function saveRecord(name,data){return addDoc(collection(db,name),{...data,
 function compressImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve("");if(!file.type.startsWith("image/"))return reject(Error("ছবি নির্বাচন করুন"));const r=new FileReader();r.onerror=()=>reject(Error("ছবি পড়া যায়নি"));r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),max=450;let w=im.width,h=im.height;if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);resolve(c.toDataURL("image/jpeg",.55))};im.onerror=()=>reject(Error("ছবি খোলা যায়নি"));im.src=r.result};r.readAsDataURL(file)})}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,val("email"),$("password").value)}catch(e){msg("loginMessage","লগইন সমস্যা: "+e.message)}});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,async u=>{currentUser=u;if(!u){currentRole="";$("loginPage").style.display="block";$("appShell").style.display="none";return}
-try{const p=await getDoc(doc(db,"users",u.uid));if(u.uid===ADMIN_UID)currentRole="admin";else if(p.exists()&&p.data().role==="teacher")currentRole="teacher";else{await signOut(auth);msg("loginMessage","এই অ্যাকাউন্টের অনুমতি নেই।");return}
-$("loginPage").style.display="none";$("appShell").style.display="block";$("userInfo").textContent=(currentRole==="admin"?"অ্যাডমিন: ":"শিক্ষক: ")+(p.exists()?p.data().name||u.email:u.email);
-applyRoleMenu();await refreshAll()}catch(e){msg("loginMessage","অ্যাকাউন্ট যাচাই সমস্যা: "+e.message)}});
+onAuthStateChanged(auth,async u=>{
+  currentUser=u;
+  if(!u){
+    currentRole="";
+    $("loginPage").style.display="block";
+    $("appShell").style.display="none";
+    return;
+  }
+  try{
+    let displayName=u.email||"ব্যবহারকারী";
+    // অ্যাডমিনের ক্ষেত্রে users ডকুমেন্ট পড়ার প্রয়োজন নেই
+    if(u.uid===ADMIN_UID){
+      currentRole="admin";
+      displayName="অ্যাডমিন: "+displayName;
+    }else{
+      const profile=await getDoc(doc(db,"users",u.uid));
+      if(!profile.exists()||profile.data().role!=="teacher"){
+        await signOut(auth);
+        msg("loginMessage","এই অ্যাকাউন্টটি অনুমোদিত শিক্ষক নয়। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
+        return;
+      }
+      currentRole="teacher";
+      displayName="শিক্ষক: "+(profile.data().name||u.email);
+    }
+    $("loginPage").style.display="none";
+    $("appShell").style.display="block";
+    $("userInfo").textContent=displayName;
+    msg("loginMessage","");
+    applyRoleMenu();
+    await refreshAll();
+  }catch(e){
+    console.error("Auth/profile error:",e);
+    msg("loginMessage","অ্যাকাউন্ট যাচাই সমস্যা: "+(e.code||e.message));
+  }
+});
 function applyRoleMenu(){document.querySelectorAll("[data-page]").forEach(b=>{const p=b.dataset.page;b.style.display=(currentRole==="admin"||["dashboard","questions","myPapers","attendance","report"].includes(p))?"":"none"});document.querySelectorAll(".admin-only").forEach(e=>e.style.display=currentRole==="admin"?"":"none")}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
 function openPage(n){document.querySelectorAll(".page").forEach(p=>p.style.display="none");if($(n))$(n).style.display="block";const a={dashboard:loadDashboard,students:loadStudents,teachers:loadTeachers,attendance:loadAttendance,report:loadAttendanceReport,myPapers:loadMyPapers,review:loadPendingPapers,fees:loadStudentsForFees,feeReport:loadFeeReport,notices:loadNotices,resultsAdmin:loadResultsAdmin};if(a[n])a[n]()}
