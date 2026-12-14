@@ -5,183 +5,120 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091326">
-<title>ইসলামপুর উচ্চ বিদ্যালয় | Management Portal</title>
+<title>ইসলামপুর উচ্চ বিদ্যালয়</title>
 
 <style>
 :root{
- --bg:#091326;
- --panel:#111f38;
- --panel2:#172944;
- --gold:#d8b66b;
- --text:#f4f1e9;
- --muted:#aab6c8;
- --border:#293b57;
- --green:#3eb58a;
- --red:#e87979;
+ --bg:#091326;--panel:#111f38;--panel2:#192b47;
+ --gold:#d8b66b;--text:#f4f1e9;--muted:#aab6c8;
+ --border:#293b57;--red:#a94350;
 }
 *{box-sizing:border-box}
-html,body{
- margin:0;
- width:100%;
- max-width:100%;
- min-height:100%;
- overflow-x:hidden;
-}
 body{
- background:var(--bg);
- color:var(--text);
+ margin:0;background:var(--bg);color:var(--text);
  font-family:Arial,"Noto Sans Bengali",sans-serif;
 }
 header{
- background:#101e35;
- border-bottom:1px solid var(--border);
- padding:15px 20px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
+ background:#101e35;border-bottom:1px solid var(--border);
+ padding:15px;display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap;
 }
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
  width:45px;height:45px;border-radius:12px;
  background:var(--gold);color:#101e35;
- display:grid;place-items:center;
- font-weight:bold;font-size:20px;
+ display:grid;place-items:center;font-size:22px;font-weight:bold;
 }
-h1{font-size:19px;margin:0;color:var(--gold)}
+h1{font-size:18px;color:var(--gold);margin:0}
 .sub{font-size:12px;color:var(--muted);margin-top:5px}
+.layout{
+ display:grid;grid-template-columns:235px minmax(0,1fr);
+ min-height:calc(100vh - 75px);
+}
+aside{
+ background:#0d1a30;border-right:1px solid var(--border);
+ padding:12px;min-width:0;
+}
+.menu-title{font-size:11px;color:var(--gold);margin:17px 8px 8px}
+.menu button{
+ display:block;width:100%;text-align:left;
+ padding:12px 10px;margin:3px 0;
+ color:#c4cedd;background:transparent;
+ border:0;border-radius:8px;cursor:pointer;
+}
+.menu button.active,.menu button:hover{
+ background:#1d304c;color:var(--gold);
+}
+main{
+ width:100%;max-width:1300px;min-width:0;
+ padding:22px;margin:auto;
+}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:19px;margin-bottom:17px;
+ min-width:0;
+}
+h2{font-size:20px;color:var(--gold);margin:0 0 15px}
+h3{margin:0 0 10px}
+p{color:var(--muted);line-height:1.6}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+ gap:12px;
+}
+.stat{
+ background:var(--panel2);border:1px solid var(--border);
+ padding:18px;border-radius:11px;
+}
+.stat strong{display:block;color:var(--gold);font-size:24px;margin-top:10px}
+input,select{
+ width:100%;padding:12px;margin:7px 0 14px;
+ background:#0b1830;color:white;border:1px solid var(--border);
+ border-radius:8px;font-size:15px;
+}
+label{font-size:13px;color:#c4cedd}
 button{
  cursor:pointer;border:0;border-radius:8px;
  padding:11px 15px;font-weight:bold;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
 .gold{background:var(--gold);color:#152139}
 .darkbtn{background:#263a58;color:white}
 .danger{background:#642f3b;color:white}
-.layout{
- display:grid;
- grid-template-columns:245px minmax(0,1fr);
- min-height:calc(100vh - 80px);
- width:100%;
-}
-aside{
- background:#0d1a30;
- border-right:1px solid var(--border);
- padding:18px 12px;
- min-width:0;
-}
-.menu-title{
- font-size:11px;color:var(--gold);
- letter-spacing:1px;margin:15px 10px;
-}
-.menu button{
- display:block;width:100%;text-align:left;
- background:transparent;color:#c4cedd;
- margin:3px 0;padding:12px;
- font-size:14px;
-}
-.menu button:hover,.menu button.active{
- background:#1d304c;color:var(--gold);
-}
-main{
- padding:24px;
- width:100%;
- max-width:1300px;
- min-width:0;
- margin:0 auto;
-}
-.panel{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:14px;
- padding:22px;
- margin-bottom:18px;
- min-width:0;
- max-width:100%;
-}
-h2{font-size:21px;margin:0 0 15px;color:var(--gold)}
-h3{margin:0 0 10px}
-p{color:var(--muted);line-height:1.6}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:14px;
-}
-.stat{
- background:var(--panel2);
- border:1px solid var(--border);
- border-radius:12px;padding:19px;
-}
-.stat strong{
- font-size:25px;color:var(--gold);
- display:block;margin-top:12px;
-}
-input,select{
- display:block;width:100%;
- padding:13px;margin:7px 0 15px;
- border:1px solid var(--border);
- border-radius:8px;
- background:#0b1830;color:white;
- outline:none;font-size:15px;
-}
-input:focus,select:focus{border-color:var(--gold)}
-label{font-size:13px;color:#c4cedd}
-.form{max-width:470px;margin:20px auto}
 .hidden{display:none!important}
 .page{width:100%;min-width:0}
-.badge{
- display:inline-block;background:#493e25;
- color:#f1d38e;padding:5px 9px;
- border-radius:20px;font-size:12px;
-}
+.form{max-width:500px;margin:15px auto}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+ display:inline-block;background:#493e25;color:#f1d38e;
+ padding:5px 9px;border-radius:20px;font-size:12px;
+}
 .notice{
- padding:13px;border:1px solid var(--border);
- border-radius:9px;margin:10px 0;
- overflow-wrap:anywhere;
+ border:1px solid var(--border);padding:13px;
+ border-radius:9px;margin:10px 0;overflow-wrap:anywhere;
 }
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{
- padding:12px;border-bottom:1px solid var(--border);
- text-align:left;
+th,td{
+ padding:11px;text-align:left;
+ border-bottom:1px solid var(--border);
 }
 th{color:var(--gold)}
+.table-wrap{overflow-x:auto;width:100%}
 #message{
- display:none;padding:12px;margin:12px;
- border-radius:8px;background:#263a58;
- color:white;white-space:pre-wrap;
- overflow-wrap:anywhere;
+ display:none;margin:12px;padding:13px;
+ background:#263a58;border-radius:8px;
+ color:white;overflow-wrap:anywhere;
 }
-footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
-hr{border:0;border-top:1px solid var(--border)}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 @media(max-width:700px){
- header{padding:13px}
- .layout{display:flex;flex-direction:column;width:100%}
- aside{
-  width:100%;padding:9px;
-  border-right:0;border-bottom:1px solid var(--border);
- }
- .menu{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:3px;
- }
- .menu button{
-  width:100%;min-width:0;
-  font-size:12px;padding:11px 6px;
-  text-align:center;
-  overflow-wrap:anywhere;
- }
- .menu-title{margin:10px}
- main{width:100%;padding:12px;margin:0}
- .panel{padding:15px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .stat{padding:13px}
- .stat strong{font-size:21px}
+ .layout{display:flex;flex-direction:column}
+ aside{width:100%;border-right:0;border-bottom:1px solid var(--border)}
+ .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .menu button{font-size:12px;text-align:center;padding:11px 5px}
+ main{padding:12px;width:100%}
+ .panel{padding:14px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:12px}
+ header{padding:12px}
  h1{font-size:16px}
- h2{font-size:19px}
- .form{width:100%;margin:0 auto}
 }
 @media(max-width:360px){
  .grid{grid-template-columns:1fr}
@@ -196,7 +133,7 @@ hr{border:0;border-top:1px solid var(--border)}
   <div class="logo">ই</div>
   <div>
    <h1>ইসলামপুর উচ্চ বিদ্যালয়</h1>
-   <div class="sub">নাঙ্গলকোট, কুমিল্লা · Management Portal</div>
+   <div class="sub">নাঙ্গলকোট, কুমিল্লা | Management Portal</div>
   </div>
  </div>
  <div class="actions">
@@ -208,7 +145,6 @@ hr{border:0;border-top:1px solid var(--border)}
 <div id="message"></div>
 
 <div class="layout">
-
 <aside>
  <div class="menu-title">MAIN MENU</div>
  <div class="menu">
@@ -238,40 +174,41 @@ hr{border:0;border-top:1px solid var(--border)}
 <section id="dashboard" class="page">
  <div class="panel">
   <h2>স্বাগতম</h2>
-  <p>ইসলামপুর উচ্চ বিদ্যালয়ের সকল কার্যক্রম একটি পোর্টালে পরিচালনা করুন।</p>
+  <p>ইসলামপুর উচ্চ বিদ্যালয়ের অনলাইন ম্যানেজমেন্ট পোর্টাল।</p>
   <span class="badge" id="roleBadge">অতিথি</span>
  </div>
  <div class="grid">
-  <div class="stat">শিক্ষার্থী<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-  <div class="stat">শিক্ষক<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-  <div class="stat">আজকের হাজিরা<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
-  <div class="stat">মোট ফি<strong>—</strong><p>তথ্য যুক্ত হলে দেখা যাবে</p></div>
+  <div class="stat">শিক্ষার্থী<strong id="studentCount">০</strong></div>
+  <div class="stat">শিক্ষক<strong>—</strong></div>
+  <div class="stat">আজকের হাজিরা<strong>—</strong></div>
+  <div class="stat">মোট ফি<strong>—</strong></div>
  </div>
  <div class="panel" style="margin-top:18px">
   <h2>পোর্টাল পরিচিতি</h2>
-  <p>এখানে শিক্ষার্থী ভর্তি, শিক্ষক ব্যবস্থাপনা, হাজিরা, ফি, পরীক্ষা, ফলাফল, আইডি কার্ড, অ্যাডমিট কার্ড ও নোটিশ ব্যবস্থাপনার সুবিধা যুক্ত হবে।</p>
+  <p>একটি পোর্টাল থেকে বিদ্যালয়ের বিভিন্ন কার্যক্রম পরিচালনা করুন।</p>
  </div>
 </section>
 
 <section id="auth" class="page hidden">
  <div class="panel form">
-  <h2>অ্যাকাউন্ট লগইন</h2>
+  <h2>লগইন</h2>
   <label>ইমেইল</label>
-  <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
+  <input id="loginEmail" type="email" placeholder="ইমেইল">
   <label>পাসওয়ার্ড</label>
   <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
   <button class="gold" id="loginBtn">লগইন করুন</button>
 
-  <hr style="margin:22px 0">
-  <h2>নতুন অ্যাকাউন্ট তৈরি</h2>
-  <label>আপনার নাম</label>
-  <input id="signupName" placeholder="সম্পূর্ণ নাম">
-  <label>মোবাইল নম্বর</label>
+  <hr style="border-color:var(--border);margin:22px 0">
+
+  <h2>সাইন আপ</h2>
+  <label>নাম</label>
+  <input id="signupName" placeholder="আপনার নাম">
+  <label>মোবাইল</label>
   <input id="signupPhone" type="tel" placeholder="মোবাইল নম্বর">
   <label>ইমেইল</label>
   <input id="signupEmail" type="email" placeholder="ইমেইল">
-  <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-  <input id="signupPassword" type="password" placeholder="নতুন পাসওয়ার্ড">
+  <label>পাসওয়ার্ড</label>
+  <input id="signupPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
   <label>অ্যাকাউন্টের ধরন</label>
   <select id="signupRole">
    <option value="teacher">শিক্ষক</option>
@@ -279,15 +216,14 @@ hr{border:0;border-top:1px solid var(--border)}
    <option value="guardian">অভিভাবক</option>
   </select>
   <button class="gold" id="signupBtn">সাইন আপ করুন</button>
-  <p>সাইন আপের পর ইমেইল যাচাই করতে হবে। এরপর অ্যাডমিন অনুমোদন দেবেন।</p>
+  <p>সাইন আপের পর ইমেইল যাচাই ও অ্যাডমিন অনুমোদন প্রয়োজন।</p>
  </div>
 </section>
 
 <section id="approvals" class="page hidden">
  <div class="panel">
   <h2>অ্যাকাউন্ট অনুমোদন</h2>
-  <p>নতুন আবেদনগুলো যাচাই করে অনুমোদন বা বাতিল করুন।</p>
-  <button class="gold" id="refreshBtn">তালিকা রিফ্রেশ</button>
+  <button class="gold" id="refreshBtn">রিফ্রেশ</button>
   <div id="approvalList"></div>
  </div>
 </section>
@@ -295,55 +231,97 @@ hr{border:0;border-top:1px solid var(--border)}
 <section id="profile" class="page hidden">
  <div class="panel">
   <h2>আমার অ্যাকাউন্ট</h2>
-  <div id="profileInfo">লগইন করলে অ্যাকাউন্টের তথ্য দেখা যাবে।</div>
+  <div id="profileInfo">লগইন করুন।</div>
  </div>
 </section>
 
 <section id="students" class="page hidden">
- <div class="panel"><h2>শিক্ষার্থী ব্যবস্থাপনা</h2>
- <p>শিক্ষার্থী ভর্তি ও তথ্য এন্ট্রি পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel">
+  <h2>শিক্ষার্থী ভর্তি</h2>
+
+  <form id="studentForm">
+   <input type="hidden" id="studentDocId">
+
+   <label>শিক্ষার্থীর নাম</label>
+   <input id="studentName" required placeholder="পূর্ণ নাম">
+
+   <label>শ্রেণি</label>
+   <select id="studentClass" required>
+    <option value="">শ্রেণি নির্বাচন</option>
+    <option>৬ষ্ঠ</option>
+    <option>৭ম</option>
+    <option>৮ম</option>
+    <option>৯ম</option>
+    <option>১০ম</option>
+   </select>
+
+   <label>শাখা</label>
+   <input id="studentSection" placeholder="শাখা">
+
+   <label>রোল নম্বর</label>
+   <input id="studentRoll" type="number" min="1" required>
+
+   <label>জন্ম তারিখ</label>
+   <input id="studentDOB" type="date">
+
+   <label>পিতার নাম</label>
+   <input id="fatherName">
+
+   <label>মাতার নাম</label>
+   <input id="motherName">
+
+   <label>অভিভাবকের মোবাইল</label>
+   <input id="guardianPhone" type="tel">
+
+   <label>ঠিকানা</label>
+   <input id="studentAddress">
+
+   <div class="actions">
+    <button type="submit" class="gold" id="saveStudentBtn">শিক্ষার্থী সংরক্ষণ</button>
+    <button type="button" class="darkbtn" id="cancelEditBtn">বাতিল</button>
+   </div>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h2>শিক্ষার্থীর তালিকা</h2>
+  <input id="studentSearch" placeholder="নাম, শ্রেণি বা রোল দিয়ে খুঁজুন">
+  <div id="studentList">তথ্য লোড হচ্ছে...</div>
+ </div>
 </section>
+
 <section id="teachers" class="page hidden">
- <div class="panel"><h2>শিক্ষক ও কর্মচারী</h2>
- <p>শিক্ষক ও কর্মচারীদের তথ্য পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>শিক্ষক ও কর্মচারী</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="attendance" class="page hidden">
- <div class="panel"><h2>হাজিরা ব্যবস্থাপনা</h2>
- <p>দৈনিক হাজিরা ও রিপোর্ট পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>হাজিরা ব্যবস্থাপনা</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="fees" class="page hidden">
- <div class="panel"><h2>বেতন ও ফি</h2>
- <p>ফি আদায় ও ডিজিটাল রসিদ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>বেতন ও ফি</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="accounts" class="page hidden">
- <div class="panel"><h2>আয়-ব্যয়ের হিসাব</h2>
- <p>বিদ্যালয়ের হিসাব ব্যবস্থাপনা পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>আয়-ব্যয়ের হিসাব</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="exams" class="page hidden">
- <div class="panel"><h2>পরীক্ষা ও প্রশ্নপত্র</h2>
- <p>প্রশ্ন তৈরি ও প্রিন্ট পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>পরীক্ষা ও প্রশ্নপত্র</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="results" class="page hidden">
- <div class="panel"><h2>ফলাফল</h2>
- <p>নম্বর এন্ট্রি ও ফলাফল প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>ফলাফল</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="cards" class="page hidden">
- <div class="panel"><h2>আইডি কার্ড</h2>
- <p>আইডি কার্ড তৈরি পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>আইডি কার্ড</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="admit" class="page hidden">
- <div class="panel"><h2>অ্যাডমিট কার্ড</h2>
- <p>পরীক্ষার প্রবেশপত্র পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>অ্যাডমিট কার্ড</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 <section id="notices" class="page hidden">
- <div class="panel"><h2>নোটিশ বোর্ড</h2>
- <p>নোটিশ প্রকাশ পরবর্তী ধাপে যুক্ত হবে।</p></div>
+ <div class="panel"><h2>নোটিশ</h2><p>এই মডিউল পরবর্তী ধাপে যুক্ত হবে।</p></div>
 </section>
 
 </main>
 </div>
 
-<footer>© ইসলামপুর উচ্চ বিদ্যালয় · School Management Portal</footer>
+<footer>© ইসলামপুর উচ্চ বিদ্যালয় | Management Portal</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -356,7 +334,7 @@ import {
 
 import {
  getFirestore,doc,setDoc,getDoc,collection,
- getDocs,updateDoc,serverTimestamp
+ getDocs,updateDoc,addDoc,deleteDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -371,7 +349,6 @@ const firebaseConfig={
 };
 
 const ADMIN_EMAIL="mdshafayet372@gmail.com";
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
@@ -379,13 +356,14 @@ const db=getFirestore(app);
 let currentUser=null;
 let currentProfile=null;
 let signupInProgress=false;
+let studentRecords=[];
+let editingStudentId=null;
 
 const $=id=>document.getElementById(id);
 
 function message(text){
- const el=$("message");
- el.textContent=text;
- el.style.display="block";
+ $("message").textContent=text;
+ $("message").style.display="block";
  window.scrollTo(0,0);
 }
 function clearMessage(){
@@ -394,18 +372,26 @@ function clearMessage(){
 
 window.showSection=(id,btn)=>{
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- const page=$(id);
- if(page)page.classList.remove("hidden");
+ $(id).classList.remove("hidden");
  document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
  if(btn)btn.classList.add("active");
+ if(id==="students")loadStudents();
  window.scrollTo(0,0);
 };
+
+function isAdmin(){
+ return currentUser &&
+ currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase() &&
+ currentUser.emailVerified;
+}
 
 $("loginBtn").onclick=async()=>{
  clearMessage();
  const email=$("loginEmail").value.trim();
  const password=$("loginPassword").value;
+
  if(!email||!password)return message("ইমেইল ও পাসওয়ার্ড লিখুন।");
+
  try{
   await signInWithEmailAndPassword(auth,email,password);
  }catch(e){
@@ -415,6 +401,7 @@ $("loginBtn").onclick=async()=>{
 
 $("signupBtn").onclick=async()=>{
  clearMessage();
+
  const name=$("signupName").value.trim();
  const phone=$("signupPhone").value.trim();
  const email=$("signupEmail").value.trim();
@@ -432,12 +419,11 @@ $("signupBtn").onclick=async()=>{
 
  try{
   signupInProgress=true;
+
   const credential=await createUserWithEmailAndPassword(auth,email,password);
 
   await setDoc(doc(db,"users",credential.user.uid),{
-   name:name,
-   phone:phone,
-   email:email,
+   name,phone,email,
    requestedRole:role,
    role:role,
    status:"pending",
@@ -445,10 +431,10 @@ $("signupBtn").onclick=async()=>{
   });
 
   await sendEmailVerification(credential.user);
-  signupInProgress=false;
   await signOut(auth);
+  signupInProgress=false;
 
-  message("সাইন আপ সফল হয়েছে। আপনার ইমেইলে যাচাইকরণ লিংক পাঠানো হয়েছে। ইমেইল যাচাইয়ের পর অ্যাডমিনের অনুমোদনের অপেক্ষা করুন।");
+  message("সাইন আপ সফল। ইমেইল যাচাই করুন। এরপর অ্যাডমিন অনুমোদনের অপেক্ষা করুন।");
 
  }catch(e){
   signupInProgress=false;
@@ -457,12 +443,8 @@ $("signupBtn").onclick=async()=>{
 };
 
 $("logoutBtn").onclick=async()=>{
- try{
-  await signOut(auth);
-  message("আপনি লগআউট করেছেন।");
- }catch(e){
-  message(e.message);
- }
+ await signOut(auth);
+ message("লগআউট সফল হয়েছে।");
 };
 
 onAuthStateChanged(auth,async user=>{
@@ -476,22 +458,21 @@ onAuthStateChanged(auth,async user=>{
  if(!user){
   $("userLabel").textContent="অতিথি";
   $("roleBadge").textContent="অতিথি";
-  $("profileInfo").textContent="লগইন করলে অ্যাকাউন্টের তথ্য দেখা যাবে।";
+  $("profileInfo").textContent="লগইন করুন।";
   return;
  }
 
  try{
   if(!user.emailVerified){
-   message("আপনার ইমেইল এখনো যাচাই হয়নি। ইমেইলের verification link খুলে যাচাই করুন।");
+   message("আপনার ইমেইল যাচাই করুন।");
    await signOut(auth);
    return;
   }
 
   const userRef=doc(db,"users",user.uid);
   let snap=await getDoc(userRef);
-  const isAdmin=user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
 
-  if(isAdmin){
+  if(isAdmin()){
    await setDoc(userRef,{
     name:"সিস্টেম অ্যাডমিন",
     email:user.email,
@@ -502,15 +483,15 @@ onAuthStateChanged(auth,async user=>{
   }
 
   if(!snap.exists()){
-   message("অ্যাকাউন্টের তথ্য পাওয়া যায়নি। আবার সাইন আপ করুন অথবা অ্যাডমিনের সঙ্গে যোগাযোগ করুন।");
+   message("অ্যাকাউন্টের তথ্য পাওয়া যায়নি।");
    await signOut(auth);
    return;
   }
 
   currentProfile=snap.data();
 
-  if(!isAdmin&&currentProfile.status!=="approved"){
-   message("আপনার অ্যাকাউন্ট এখনো অ্যাডমিন অনুমোদন করেননি। অনুমোদনের পর লগইন করতে পারবেন।");
+  if(!isAdmin()&&currentProfile.status!=="approved"){
+   message("অ্যাডমিন এখনো আপনার অ্যাকাউন্ট অনুমোদন করেননি।");
    await signOut(auth);
    return;
   }
@@ -522,7 +503,7 @@ onAuthStateChanged(auth,async user=>{
    " | ইমেইল: "+user.email+
    " | ভূমিকা: "+(currentProfile.role||"");
 
-  if(isAdmin){
+  if(isAdmin()){
    $("approvalMenu").classList.remove("hidden");
    await loadApprovals();
   }
@@ -530,13 +511,14 @@ onAuthStateChanged(auth,async user=>{
   clearMessage();
 
  }catch(e){
-  message("অ্যাকাউন্ট যাচাই সমস্যা: "+e.message);
+  message("অ্যাকাউন্ট সমস্যা: "+e.message);
  }
 });
 
+// ADMIN APPROVAL
+
 async function loadApprovals(){
- if(!currentUser ||
-    currentUser.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase())return;
+ if(!isAdmin())return;
 
  try{
   const snap=await getDocs(collection(db,"users"));
@@ -549,14 +531,15 @@ async function loadApprovals(){
    if(d.status!=="pending")return;
 
    count++;
+
    const div=document.createElement("div");
    div.className="notice";
 
    const title=document.createElement("strong");
    title.textContent=(d.name||"নাম নেই")+" — "+(d.requestedRole||"");
 
-   const details=document.createElement("p");
-   details.textContent=(d.email||"")+" | "+(d.phone||"");
+   const detail=document.createElement("p");
+   detail.textContent=(d.email||"")+" | "+(d.phone||"");
 
    const approve=document.createElement("button");
    approve.className="gold";
@@ -572,18 +555,19 @@ async function loadApprovals(){
    actions.className="actions";
    actions.append(approve,reject);
 
-   div.append(title,details,actions);
+   div.append(title,detail,actions);
    list.append(div);
   });
 
-  if(count===0)list.textContent="নতুন কোনো আবেদন নেই।";
+  if(count===0)list.textContent="নতুন আবেদন নেই।";
 
  }catch(e){
-  message("আবেদন তালিকা দেখা যায়নি: "+e.message);
+  message("আবেদন লোড সমস্যা: "+e.message);
  }
 }
 
 async function approveUser(uid,role){
+ if(!isAdmin())return;
  if(!["teacher","student","guardian"].includes(role))return;
 
  try{
@@ -600,22 +584,196 @@ async function approveUser(uid,role){
 }
 
 async function rejectUser(uid){
- if(!confirm("এই আবেদনটি বাতিল করবেন?"))return;
+ if(!isAdmin())return;
+ if(!confirm("আবেদন বাতিল করবেন?"))return;
 
  try{
-  await updateDoc(doc(db,"users",uid),{
-   status:"rejected"
-  });
-  message("আবেদন বাতিল করা হয়েছে।");
+  await updateDoc(doc(db,"users",uid),{status:"rejected"});
+  message("আবেদন বাতিল হয়েছে।");
   await loadApprovals();
  }catch(e){
-  message("বাতিল করা যায়নি: "+e.message);
+  message("বাতিল সমস্যা: "+e.message);
  }
 }
 
 $("refreshBtn").onclick=loadApprovals;
 
+// STUDENT MANAGEMENT
+
+async function loadStudents(){
+ if(!isAdmin()){
+  $("studentList").textContent="শুধু অ্যাডমিন শিক্ষার্থীর তথ্য দেখতে পারবেন।";
+  return;
+ }
+
+ try{
+  const snap=await getDocs(collection(db,"students"));
+
+  studentRecords=snap.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  $("studentCount").textContent=studentRecords.length;
+  renderStudents();
+
+ }catch(e){
+  $("studentList").textContent="তথ্য লোড সমস্যা: "+e.message;
+ }
+}
+
+function renderStudents(){
+ const list=$("studentList");
+ const search=$("studentSearch").value.trim().toLowerCase();
+ list.innerHTML="";
+
+ const filtered=studentRecords.filter(s=>
+  [s.name,s.className,s.roll,s.phone].some(v=>
+   String(v||"").toLowerCase().includes(search)
+  )
+ );
+
+ if(!filtered.length){
+  list.textContent="কোনো শিক্ষার্থী পাওয়া যায়নি।";
+  return;
+ }
+
+ const wrap=document.createElement("div");
+ wrap.className="table-wrap";
+
+ const table=document.createElement("table");
+ const head=document.createElement("thead");
+ head.innerHTML="<tr><th>নাম</th><th>শ্রেণি</th><th>রোল</th><th>মোবাইল</th><th>কাজ</th></tr>";
+ table.append(head);
+
+ const body=document.createElement("tbody");
+
+ filtered.forEach(s=>{
+  const tr=document.createElement("tr");
+
+  function cell(v){
+   const td=document.createElement("td");
+   td.textContent=v||"—";
+   return td;
+  }
+
+  tr.append(
+   cell(s.name),
+   cell(s.className),
+   cell(s.roll),
+   cell(s.phone)
+  );
+
+  const td=document.createElement("td");
+
+  const edit=document.createElement("button");
+  edit.className="gold";
+  edit.textContent="এডিট";
+  edit.onclick=()=>editStudent(s.id);
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="ডিলিট";
+  del.style.marginTop="5px";
+  del.onclick=()=>removeStudent(s.id);
+
+  td.append(edit,del);
+  tr.append(td);
+  body.append(tr);
+ });
+
+ table.append(body);
+ wrap.append(table);
+ list.append(wrap);
+}
+
+$("studentForm").onsubmit=async e=>{
+ e.preventDefault();
+
+ if(!isAdmin())return message("শুধু অ্যাডমিন তথ্য সংরক্ষণ করতে পারবেন।");
+
+ const name=$("studentName").value.trim();
+ const className=$("studentClass").value;
+ const roll=$("studentRoll").value.trim();
+
+ if(!name||!className||!roll)
+  return message("নাম, শ্রেণি ও রোল পূরণ করুন।");
+
+ const data={
+  name,
+  className,
+  section:$("studentSection").value.trim(),
+  roll,
+  dob:$("studentDOB").value,
+  father:$("fatherName").value.trim(),
+  mother:$("motherName").value.trim(),
+  phone:$("guardianPhone").value.trim(),
+  address:$("studentAddress").value.trim(),
+  updatedAt:serverTimestamp()
+ };
+
+ try{
+  if(editingStudentId){
+   await updateDoc(doc(db,"students",editingStudentId),data);
+   message("শিক্ষার্থীর তথ্য আপডেট হয়েছে।");
+  }else{
+   data.createdAt=serverTimestamp();
+   await addDoc(collection(db,"students"),data);
+   message("শিক্ষার্থী ভর্তি সফল হয়েছে।");
+  }
+
+  resetStudentForm();
+  await loadStudents();
+
+ }catch(e){
+  message("সংরক্ষণ সমস্যা: "+e.message);
+ }
+};
+
+function editStudent(id){
+ const s=studentRecords.find(x=>x.id===id);
+ if(!s)return;
+
+ editingStudentId=id;
+
+ $("studentName").value=s.name||"";
+ $("studentClass").value=s.className||"";
+ $("studentSection").value=s.section||"";
+ $("studentRoll").value=s.roll||"";
+ $("studentDOB").value=s.dob||"";
+ $("fatherName").value=s.father||"";
+ $("motherName").value=s.mother||"";
+ $("guardianPhone").value=s.phone||"";
+ $("studentAddress").value=s.address||"";
+
+ $("saveStudentBtn").textContent="তথ্য আপডেট করুন";
+ window.scrollTo(0,0);
+}
+
+async function removeStudent(id){
+ if(!isAdmin())return;
+ if(!confirm("এই শিক্ষার্থীর তথ্য মুছে ফেলবেন?"))return;
+
+ try{
+  await deleteDoc(doc(db,"students",id));
+  message("শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।");
+  await loadStudents();
+ }catch(e){
+  message("ডিলিট সমস্যা: "+e.message);
+ }
+}
+
+function resetStudentForm(){
+ editingStudentId=null;
+ $("studentForm").reset();
+ $("studentDocId").value="";
+ $("saveStudentBtn").textContent="শিক্ষার্থী সংরক্ষণ";
+}
+
+$("cancelEditBtn").onclick=resetStudentForm;
+$("studentSearch").oninput=renderStudents;
+
 showSection("dashboard",document.querySelector(".menu button"));
 </script>
+
 </body>
 </html>
