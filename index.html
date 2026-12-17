@@ -1,229 +1,239 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট সফটওয়্যার</title>
+<title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:#f2f5f9;color:#222}
-header{background:#075e45;color:white;padding:18px;text-align:center}header h2{margin:0 0 6px}
-.container{max-width:1100px;margin:auto;padding:15px}.card{background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #0001}
-h3{color:#075e45;margin-top:0}input,select,textarea,button{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:6px;font-size:15px}
-button{background:#087b55;color:white;border:0;cursor:pointer;font-weight:bold}button:hover{background:#056342}button.secondary{background:#526477}button.danger{background:#b42318}
-nav{display:flex;flex-wrap:wrap;gap:6px}nav button{width:auto;padding:9px 12px}section{display:none}section.active{display:block}
-table{width:100%;border-collapse:collapse;margin-top:10px;background:white}td,th{border:1px solid #ddd;padding:8px;text-align:left}th{background:#e6f3ed}
-.small{font-size:13px;color:#666}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:#e8f5ef;padding:15px;border-radius:8px;text-align:center}.stat strong{display:block;font-size:24px;color:#075e45}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.idcard{width:85.6mm;min-height:54mm;border:2px solid #075e45;border-radius:8px;padding:10px;margin:8px auto;text-align:center;background:#fff}
-@media print{header,nav,button,.no-print{display:none!important}.card{box-shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#075e45;color:white;padding:18px;text-align:center}
+.container{max-width:1000px;margin:20px auto;padding:12px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 10px #0001}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
+button{background:#087b55;color:white;border:0;cursor:pointer}
+button.danger{background:#c62828}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
+.table-wrap{overflow-x:auto}
+#message{padding:10px}
 </style>
 </head>
 <body>
-<header><h2>ইসলামপুর উচ্চ বিদ্যালয়</h2><div>ম্যানেজমেন্ট সফটওয়্যার</div></header>
+
+<header>
+<h2>ইসলামপুর উচ্চ বিদ্যালয়</h2>
+<p>নাঙ্গলকোট, কুমিল্লা | Management Portal</p>
+</header>
+
 <div class="container">
 
-<div class="card" id="publicResult">
-<h3>অনলাইনে পরীক্ষার ফলাফল</h3>
-<div class="row">
-<select id="publicClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
-<select id="publicExam"><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select>
-<input id="publicYear" type="number" value="2026" placeholder="বছর"><input id="publicRoll" placeholder="রোল">
-</div><button onclick="publicSearch()">ফলাফল দেখুন</button><div id="publicResultBox"></div>
-</div>
-
 <div class="card" id="loginBox">
-<h3>অ্যাডমিন / শিক্ষক লগইন</h3><input id="email" type="email" placeholder="ইমেইল"><input id="password" type="password" placeholder="পাসওয়ার্ড">
-<button onclick="login()">লগইন</button><p class="small">অনুমোদিত অ্যাডমিন ও শিক্ষক অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p><div id="loginMessage"></div>
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">লগইন</button>
+<p id="loginMsg"></p>
 </div>
 
-<div id="app" class="hidden">
-<div class="card"><span>ব্যবহারকারী: <b id="userName"></b></span><button class="secondary" onclick="logout()">লগআউট</button></div>
-<nav class="no-print" id="mainNav">
-<button data-page="dashboard" onclick="show('dashboard')">ড্যাশবোর্ড</button>
-<button data-page="students" onclick="show('students')">শিক্ষার্থী ভর্তি</button>
-<button data-page="teachers" onclick="show('teachers')">শিক্ষক</button>
-<button data-page="attendance" onclick="show('attendance')">শিক্ষার্থী হাজিরা</button>
-<button data-page="attendanceReport" onclick="show('attendanceReport')">হাজিরা রিপোর্ট</button>
-<button data-page="questions" onclick="show('questions')">প্রশ্ন তৈরি</button>
-<button data-page="myQuestions" onclick="show('myQuestions')">আমার প্রশ্নপত্র</button>
-<button data-page="approval" onclick="show('approval')">প্রশ্ন অনুমোদন</button>
-<button data-page="fees" onclick="show('fees')">ফি আদায়</button>
-<button data-page="feeReport" onclick="show('feeReport')">ফি রিপোর্ট</button>
-<button data-page="notices" onclick="show('notices')">নোটিশ</button>
-<button data-page="results" onclick="show('results')">ফলাফল</button>
-</nav>
+<div id="dashboard" class="hidden">
 
-<section id="dashboard" class="active"><div class="card"><h3>ড্যাশবোর্ড</h3><div class="stats">
-<div class="stat">মোট শিক্ষার্থী<strong id="studentCount">0</strong></div><div class="stat">মোট শিক্ষক<strong id="teacherCount">0</strong></div>
-<div class="stat">মোট নোটিশ<strong id="noticeCount">0</strong></div><div class="stat">মোট প্রশ্নপত্র<strong id="questionCount">0</strong></div>
-</div></div></section>
+<div class="card">
+<h3>ড্যাশবোর্ড</h3>
+<p>স্বাগতম, Admin</p>
+<button id="logoutBtn">লগআউট</button>
+</div>
 
-<section id="students">
-<div class="card admin-only"><h3>নতুন শিক্ষার্থী ভর্তি</h3><input id="studentName" placeholder="শিক্ষার্থীর নাম">
-<select id="studentClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
-<input id="studentRoll" placeholder="রোল"><input id="studentPhone" placeholder="অভিভাবকের মোবাইল নম্বর">
-<label>শিক্ষার্থীর ছবি</label><input id="studentPhoto" type="file" accept="image/*"><button onclick="addStudent()">শিক্ষার্থী সংরক্ষণ</button></div>
-<div class="card"><h3>শিক্ষার্থী তালিকা</h3><div id="studentList"></div></div>
-<div class="card"><h3>শিক্ষার্থী আইডি কার্ড</h3><div id="idCard"></div><button onclick="printArea('idCard')">আইডি কার্ড প্রিন্ট</button></div>
-</section>
+<div class="card">
+<h3>নতুন শিক্ষার্থী ভর্তি</h3>
+<form id="studentForm">
+<input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
+<input id="roll" placeholder="রোল নম্বর" required>
+<select id="className" required>
+<option value="">শ্রেণি নির্বাচন করুন</option>
+<option>ষষ্ঠ</option>
+<option>সপ্তম</option>
+<option>অষ্টম</option>
+<option>নবম</option>
+<option>দশম</option>
+</select>
+<input id="fatherName" placeholder="পিতার নাম">
+<input id="phone" placeholder="মোবাইল নম্বর">
+<button type="submit">শিক্ষার্থীর তথ্য সেভ করুন</button>
+</form>
+<p id="saveMsg"></p>
+</div>
 
-<section id="teachers"><div class="card admin-only"><h3>শিক্ষক তথ্য সংরক্ষণ</h3><input id="teacherName" placeholder="শিক্ষকের নাম"><input id="teacherSubject" placeholder="বিষয়"><input id="teacherEmail" type="email" placeholder="ইমেইল"><button onclick="addTeacher()">শিক্ষক সংরক্ষণ</button></div>
-<div class="card"><h3>শিক্ষক তালিকা</h3><div id="teacherList"></div></div></section>
+<div class="card">
+<h3>শিক্ষার্থীদের তালিকা</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>নাম</th>
+<th>রোল</th>
+<th>শ্রেণি</th>
+<th>পিতা</th>
+<th>মোবাইল</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
+</div>
 
-<section id="attendance"><div class="card"><h3>দৈনিক শিক্ষার্থী হাজিরা</h3><input id="attDate" type="date">
-<select id="attClass"><option value="">শ্রেণি নির্বাচন</option><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
-<button onclick="loadAttendanceStudents()">শিক্ষার্থী তালিকা দেখুন</button><div id="attendanceStudents"></div><button onclick="saveAttendance()">পুরো শ্রেণির হাজিরা সংরক্ষণ</button></div>
-<div class="card"><h3>আজকের হাজিরার তালিকা</h3><div id="todayAttendance"></div></div></section>
-
-<section id="attendanceReport"><div class="card"><h3>উপস্থিতি রিপোর্ট</h3><input id="reportMonth" type="month"><button onclick="loadAttendanceReport()">রিপোর্ট দেখুন</button><div id="attendanceReportBox"></div><button onclick="printArea('attendanceReportBox')">প্রিন্ট</button></div></section>
-
-<section id="questions"><div class="card"><h3>প্রশ্নপত্র তৈরি</h3>
-<select id="qExam"><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select>
-<select id="qClass"><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
-<input id="qSubject" placeholder="বিষয়"><input id="qDate" type="date"><input id="qTime" placeholder="পরীক্ষার সময়"><input id="qFullMark" type="number" placeholder="পূর্ণ নম্বর">
-<select id="qType"><option>সংক্ষিপ্ত প্রশ্ন</option><option>সৃজনশীল প্রশ্ন</option><option>MCQ</option></select>
-<textarea id="qText" placeholder="প্রশ্ন লিখুন"></textarea><input id="qMark" type="number" placeholder="প্রশ্নের নম্বর">
-<div id="questionDraft"></div><button onclick="addQuestionDraft()">প্রশ্ন যোগ করুন</button><button onclick="submitQuestions()">প্রশ্নপত্র জমা দিন</button></div></section>
-<section id="myQuestions"><div class="card"><h3>আমার প্রশ্নপত্র</h3><div id="myQuestionList"></div></div></section>
-<section id="approval"><div class="card"><h3>শিক্ষকদের জমা দেওয়া প্রশ্নপত্র</h3><div id="approvalList"></div></div></section>
-
-<section id="fees"><div class="card admin-only"><h3>শিক্ষার্থীর ফি আদায়</h3><input id="feeRoll" placeholder="শিক্ষার্থীর রোল"><button onclick="findFeeStudent()">শিক্ষার্থী খুঁজুন</button><div id="feeStudentInfo"></div>
-<h4>ফি-এর বিবরণ</h4><input id="feeDetails" placeholder="ফি-এর বিবরণ"><input id="feeAmount" type="number" placeholder="টাকার পরিমাণ"><button onclick="addFeeItem()">ফি যোগ করুন</button>
-<div id="feeItems"></div><h3 id="feeTotal">মোট: ০ টাকা</h3><input id="paidAmount" type="number" placeholder="জমার পরিমাণ"><input id="feeDate" type="date"><input id="feeComment" placeholder="মন্তব্য"><button onclick="saveFee()">ফি সংরক্ষণ ও রশিদ তৈরি</button></div>
-<div class="card"><h3>টাকা জমার রশিদ</h3><div id="receipt"></div><button onclick="printArea('receipt')">রশিদ প্রিন্ট</button></div></section>
-<section id="feeReport"><div class="card admin-only"><h3>ফি আদায়ের রিপোর্ট</h3><input id="feeReportMonth" type="month"><button onclick="loadFeeReport()">রিপোর্ট দেখুন</button><div id="feeReportBox"></div><button onclick="printArea('feeReportBox')">প্রিন্ট</button></div></section>
-
-<section id="notices"><div class="card admin-only"><h3>নতুন নোটিশ প্রকাশ</h3><input id="noticeTitle" placeholder="শিরোনাম"><textarea id="noticeText" placeholder="বিবরণ"></textarea><button onclick="addNotice()">নোটিশ প্রকাশ করুন</button></div><div class="card"><h3>প্রকাশিত নোটিশ</h3><div id="noticeList"></div></div></section>
-
-<section id="results"><div class="card admin-only"><h3>পরীক্ষার ফলাফল তৈরি</h3>
-<select id="resultExam"><option>প্রথম সাময়িক</option><option>অর্ধবার্ষিক</option><option>বার্ষিক</option><option>নির্বাচনী</option></select>
-<input id="resultYear" type="number" value="2026"><select id="resultClass"><option>৬</option><option>৭</option><option>৮</option><option>৯</option><option>১০</option></select>
-<input id="resultRoll" placeholder="শিক্ষার্থীর রোল"><input id="resultName" placeholder="শিক্ষার্থীর নাম">
-<div id="marksList"></div><div class="row"><input id="subjectName" placeholder="বিষয়ের নাম"><input id="subjectMark" type="number" placeholder="প্রাপ্ত নম্বর"><input id="subjectFull" type="number" placeholder="পূর্ণ নম্বর"></div>
-<button onclick="addMark()">বিষয় যোগ করুন</button><button onclick="saveResult()">ফলাফল সংরক্ষণ ও প্রকাশ</button></div></section>
-</div></div>
-<footer style="text-align:center;padding:20px">ইসলামপুর উচ্চ বিদ্যালয় | ম্যানেজমেন্ট সফটওয়্যার</footer>
+</div>
+</div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,getDoc,doc,query,where,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-const firebaseConfig={
- apiKey:"AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
- authDomain:"islampur-school-management.firebaseapp.com",
- projectId:"islampur-school-management",
- storageBucket:"islampur-school-management.firebasestorage.app",
- messagingSenderId:"333169724117",
- appId:"1:333169724117:web:38de197622db607040f05c",
- measurementId:"G-CYFVXT35ZF"
+import {
+getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+getFirestore,collection,addDoc,getDocs,deleteDoc,doc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// নিজের Firebase Config বসাও
+const firebaseConfig = {
+apiKey: "YOUR_API_KEY",
+authDomain: "islampur-school-management.firebaseapp.com",
+projectId: "islampur-school-management",
+storageBucket: "islampur-school-management.firebasestorage.app",
+messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+appId: "YOUR_APP_ID"
 };
-// এখানে Firebase Authentication থেকে কপি করা সঠিক Admin UID বসান।
-const ADMIN_UID="l8vmlPjucLa1pCFoucOB7D9Wlkt1";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let currentUser=null,role="",students=[],draft=[],feeItems=[],feeStudent=null,marks=[];
-const $=id=>document.getElementById(id),say=t=>alert(t);
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("attDate").value=today();$("feeDate").value=today();$("reportMonth").value=today().slice(0,7);$("feeReportMonth").value=today().slice(0,7);
 
-async function rows(name){const s=await getDocs(collection(db,name));return s.docs.map(d=>({id:d.id,...d.data()}))}
-function adminOnly(){if(role!=="admin")throw new Error("এই কাজটি শুধু অ্যাডমিন করতে পারবেন।")}
-function staffOnly(){if(!["admin","teacher"].includes(role))throw new Error("লগইন প্রয়োজন।")}
-function setPage(id){document.querySelectorAll("section").forEach(x=>x.classList.remove("active"));$(id)?.classList.add("active")}
-window.show=id=>{setPage(id);const actions={dashboard:loadDashboard,students:loadStudents,teachers:loadTeachers,attendance:loadTodayAttendance,attendanceReport:loadAttendanceReport,myQuestions:loadMyQuestions,approval:loadApprovals,notices:loadNotices,feeReport:loadFeeReport};if(actions[id])actions[id]()};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-function enterApp(){
- $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
- $("userName").textContent=(role==="admin"?"অ্যাডমিন: ":"শিক্ষক: ")+(currentUser.email||"");
- document.querySelectorAll("[data-page]").forEach(b=>{
-  const adminPages=["students","teachers","approval","fees","feeReport","notices","results"];
-  b.classList.toggle("hidden",role!=="admin"&&adminPages.includes(b.dataset.page));
- });
- document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",role!=="admin"));
- loadDashboard();loadNotices();setPage("dashboard");
+const loginBox=document.getElementById("loginBox");
+const dashboard=document.getElementById("dashboard");
+const loginMsg=document.getElementById("loginMsg");
+const saveMsg=document.getElementById("saveMsg");
+
+let adminReady=false;
+
+document.getElementById("loginBtn").onclick=async()=>{
+try{
+loginMsg.textContent="লগইন হচ্ছে...";
+await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value.trim(),
+document.getElementById("password").value
+);
+}catch(e){
+loginMsg.textContent="লগইন ব্যর্থ: "+e.message;
 }
-window.login=async()=>{
- try{const c=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
-  await identifyUser(c.user);
- }catch(e){$("loginMessage").textContent="লগইন সমস্যা: "+e.message}
 };
-async function identifyUser(user){
- currentUser=user;
- // নির্ধারিত অ্যাডমিনের ক্ষেত্রে শিক্ষক প্রোফাইল/ইমেইল যাচাই লাগবে না
- if(user.uid===ADMIN_UID){
-  role="admin";
-  enterApp();
-  return;
- }
- // অন্য ব্যবহারকারীর জন্য অনুমোদিত শিক্ষক ও verified email বাধ্যতামূলক
- const profileSnap=await getDoc(doc(db,"users",user.uid));
- if(!profileSnap.exists()){
-  await signOut(auth);currentUser=null;role="";
-  throw new Error("অ্যাকাউন্টের তথ্য পাওয়া যায়নি।");
- }
- const profile=profileSnap.data();
- const approved = profile.status === "approved" || profile.active === true;
- if(profile.role!=="teacher" || !approved || !user.emailVerified){
-  await signOut(auth);currentUser=null;role="";
-  throw new Error("ইমেইল যাচাই এবং অ্যাডমিন অনুমোদন প্রয়োজন।");
- }
- role="teacher";
- enterApp();
+
+onAuthStateChanged(auth,async(user)=>{
+adminReady=false;
+if(!user){
+loginBox.classList.remove("hidden");
+dashboard.classList.add("hidden");
+return;
 }
-onAuthStateChanged(auth,async user=>{
- if(!user){
-  currentUser=null;role="";
-  $("app").classList.add("hidden");
-  $("loginBox").classList.remove("hidden");
-  return;
- }
- try{
-  await identifyUser(user);
- }catch(e){
-  $("loginMessage").textContent=e.message;
- }
+try{
+const adminRef=doc(db,"admins",user.uid);
+const {getDoc}=await import(
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+);
+const adminSnap=await getDoc(adminRef);
+
+if(!adminSnap.exists() || adminSnap.data().role!=="admin"){
+loginMsg.textContent="আপনার Admin অনুমতি নেই।";
+await signOut(auth);
+return;
+}
+
+adminReady=true;
+loginBox.classList.add("hidden");
+dashboard.classList.remove("hidden");
+await loadStudents();
+
+}catch(e){
+loginBox.classList.remove("hidden");
+dashboard.classList.add("hidden");
+loginMsg.textContent="অনুমতি যাচাই সমস্যা: "+e.message;
+}
 });
-window.logout=()=>signOut(auth);
-window.loadDashboard=async()=>{
- try{
-  if(role!=="admin"){$("studentCount").textContent="—";$("teacherCount").textContent="—";$("questionCount").textContent="—";$("noticeCount").textContent=(await rows("notices")).length;return}
-  const [s,t,n,q]=await Promise.all([rows("students"),rows("teachers"),rows("notices"),rows("questions")]);
-  $("studentCount").textContent=s.length;$("teacherCount").textContent=t.length;$("noticeCount").textContent=n.length;$("questionCount").textContent=q.length;
- }catch(e){console.error(e)}
+
+document.getElementById("logoutBtn").onclick=()=>{
+signOut(auth);
 };
-async function compressImage(file){
- if(!file)return "";if(!file.type.startsWith("image/"))throw new Error("ছবির ফাইল সঠিক নয়।");
- return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),scale=Math.min(1,450/Math.max(im.width,im.height));c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const data=c.toDataURL("image/jpeg",.6);if(data.length>220000)reject(new Error("ছবিটি আরও ছোট করুন।"));else resolve(data)};im.onerror=()=>reject(new Error("ছবি খোলা যায়নি।"));im.src=r.result};r.onerror=reject;r.readAsDataURL(file)})
+
+document.getElementById("studentForm").onsubmit=async(e)=>{
+e.preventDefault();
+if(!adminReady || !auth.currentUser){
+saveMsg.textContent="আগে Admin Login করুন।";
+return;
 }
-window.addStudent=async()=>{try{adminOnly();const name=$("studentName").value.trim(),cls=$("studentClass").value,roll=$("studentRoll").value.trim();if(!name||!cls||!roll)throw new Error("নাম, শ্রেণি ও রোল দিন।");const photo=await compressImage($("studentPhoto").files[0]);await addDoc(collection(db,"students"),{name,class:cls,roll,phone:$("studentPhone").value.trim(),photo,createdAt:serverTimestamp()});say("শিক্ষার্থী সংরক্ষণ হয়েছে।");$("studentName").value="";$("studentRoll").value="";$("studentPhone").value="";$("studentPhoto").value="";await loadStudents();loadDashboard()}catch(e){say(e.message)}};
-window.loadStudents=async()=>{try{adminOnly();students=await rows("students");$("studentList").innerHTML=students.map(s=>`<div class="card">${s.photo?`<img src="${s.photo}" width="55" alt="ছবি">`:""}<b>${esc(s.name)}</b><p>শ্রেণি ${esc(s.class)} | রোল ${esc(s.roll)}</p><button onclick="makeID('${s.id}')">আইডি কার্ড</button></div>`).join("")||"কোনো শিক্ষার্থী নেই"}catch(e){$("studentList").textContent=e.message}};
-window.makeID=id=>{const s=students.find(x=>x.id===id);if(!s)return;$("idCard").innerHTML=`<div class="idcard"><h3>ইসলামপুর উচ্চ বিদ্যালয়</h3>${s.photo?`<img src="${s.photo}" width="75" height="85" style="object-fit:cover">`:""}<h3>${esc(s.name)}</h3><p>শ্রেণি: ${esc(s.class)} | রোল: ${esc(s.roll)}</p><p>অভিভাবক: ${esc(s.phone||"")}</p><hr>শিক্ষার্থী পরিচয়পত্র</div>`};
-window.addTeacher=async()=>{try{adminOnly();const name=$("teacherName").value.trim(),subject=$("teacherSubject").value.trim(),email=$("teacherEmail").value.trim();if(!name||!subject)throw new Error("নাম ও বিষয় দিন।");await addDoc(collection(db,"teachers"),{name,subject,email,createdAt:serverTimestamp()});say("শিক্ষকের তথ্য সংরক্ষণ হয়েছে।");await loadTeachers();loadDashboard()}catch(e){say(e.message)}};
-window.loadTeachers=async()=>{try{adminOnly();const t=await rows("teachers");$("teacherList").innerHTML=t.map(x=>`<p>${esc(x.name)} | ${esc(x.subject)} | ${esc(x.email||"")}</p>`).join("")||"কোনো শিক্ষক নেই"}catch(e){$("teacherList").textContent=e.message}};
+try{
+saveMsg.textContent="তথ্য সেভ হচ্ছে...";
+await addDoc(collection(db,"students"),{
+name:document.getElementById("studentName").value.trim(),
+roll:document.getElementById("roll").value.trim(),
+className:document.getElementById("className").value,
+fatherName:document.getElementById("fatherName").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+createdAt:new Date().toISOString(),
+createdBy:auth.currentUser.uid
+});
+saveMsg.textContent="শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে।";
+e.target.reset();
+await loadStudents();
+}catch(error){
+saveMsg.textContent="সেভ হয়নি: "+error.message;
+}
+};
 
-window.loadAttendanceStudents=async()=>{try{staffOnly();const cls=$("attClass").value;if(!cls)throw new Error("শ্রেণি নির্বাচন করুন।");students=await rows("students");const list=students.filter(s=>String(s.class)===cls);$("attendanceStudents").innerHTML=list.map(s=>`<label style="display:block;padding:8px;border-bottom:1px solid #ddd">${esc(s.name)} (রোল ${esc(s.roll)}) <select data-att="${s.id}"><option value="present">উপস্থিত</option><option value="absent">অনুপস্থিত</option><option value="late">বিলম্বে</option></select></label>`).join("")||"এই শ্রেণিতে শিক্ষার্থী নেই"}catch(e){say(e.message)}};
-window.saveAttendance=async()=>{try{staffOnly();const cls=$("attClass").value,date=$("attDate").value;if(!cls||!date)throw new Error("তারিখ ও শ্রেণি নির্বাচন করুন।");const controls=[...document.querySelectorAll("[data-att]")];if(!controls.length)throw new Error("আগে শিক্ষার্থী তালিকা দেখুন।");for(const el of controls){const s=students.find(x=>x.id===el.dataset.att);await addDoc(collection(db,"attendance"),{studentId:el.dataset.att,studentName:s?.name||"",roll:s?.roll||"",status:el.value,class:cls,date,markedBy:currentUser.uid,createdAt:serverTimestamp()})}say("হাজিরা সংরক্ষণ হয়েছে।");await loadTodayAttendance()}catch(e){say(e.message)}};
-window.loadTodayAttendance=async()=>{try{staffOnly();const a=await rows("attendance"),list=a.filter(x=>x.date===today());$("todayAttendance").innerHTML=list.map(x=>`<p>${esc(x.studentName)} | শ্রেণি ${esc(x.class)} | রোল ${esc(x.roll)} | ${esc(x.status)}</p>`).join("")||"আজকের হাজিরা নেই"}catch(e){$("todayAttendance").textContent=e.message}};
-window.loadAttendanceReport=async()=>{try{staffOnly();const month=$("reportMonth").value,a=await rows("attendance"),list=a.filter(x=>!month||x.date?.startsWith(month));$("attendanceReportBox").innerHTML=`মোট রেকর্ড: ${list.length}<br>উপস্থিত: ${list.filter(x=>x.status==="present").length}<br>অনুপস্থিত: ${list.filter(x=>x.status==="absent").length}<br>বিলম্বে: ${list.filter(x=>x.status==="late").length}`}catch(e){say(e.message)}};
+async function loadStudents(){
+if(!adminReady)return;
+try{
+const snap=await getDocs(collection(db,"students"));
+const list=document.getElementById("studentList");
+list.innerHTML="";
+snap.forEach(item=>{
+const s=item.data();
+const tr=document.createElement("tr");
 
-window.addQuestionDraft=()=>{const text=$("qText").value.trim(),mark=Number($("qMark").value);if(!text||mark<=0)return say("প্রশ্ন ও নম্বর লিখুন।");draft.push({text,mark,type:$("qType").value});$("questionDraft").innerHTML=draft.map((q,i)=>`<p>${i+1}. ${esc(q.text)} (${q.mark})</p>`).join("");$("qText").value="";$("qMark").value=""};
-window.submitQuestions=async()=>{try{staffOnly();if(!draft.length)throw new Error("প্রথমে প্রশ্ন যোগ করুন।");const subject=$("qSubject").value.trim();if(!subject)throw new Error("বিষয় লিখুন।");await addDoc(collection(db,"questions"),{exam:$("qExam").value,class:$("qClass").value,subject,date:$("qDate").value,time:$("qTime").value,fullMark:Number($("qFullMark").value||0),questions:draft,submittedBy:currentUser.uid,teacherEmail:currentUser.email||"",status:role==="admin"?"approved":"pending",createdAt:serverTimestamp()});draft=[];$("questionDraft").innerHTML="";say("প্রশ্নপত্র জমা হয়েছে।");await loadMyQuestions();loadDashboard()}catch(e){say(e.message)}};
-window.loadMyQuestions=async()=>{try{staffOnly();let list;if(role==="admin")list=await rows("questions");else{const s=await getDocs(query(collection(db,"questions"),where("submittedBy","==",currentUser.uid)));list=s.docs.map(d=>({id:d.id,...d.data()}))}$("myQuestionList").innerHTML=list.map(q=>`<p>${esc(q.subject)} | শ্রেণি ${esc(q.class)} | ${esc(q.exam)} | ${esc(q.status)}</p>`).join("")||"কোনো প্রশ্নপত্র নেই"}catch(e){$("myQuestionList").textContent=e.message}};
-window.loadApprovals=async()=>{try{adminOnly();const list=(await rows("questions")).filter(q=>q.status==="pending");$("approvalList").innerHTML=list.map(q=>`<div class="card"><b>${esc(q.subject)}</b> | শ্রেণি ${esc(q.class)} | ${esc(q.exam)}<p>${esc(q.teacherEmail||"")}</p><button onclick="approveQuestion('${q.id}')">অনুমোদন</button></div>`).join("")||"অপেক্ষমাণ প্রশ্ন নেই"}catch(e){$("approvalList").textContent=e.message}};
-window.approveQuestion=async id=>{try{adminOnly();await updateDoc(doc(db,"questions",id),{status:"approved",reviewedAt:serverTimestamp()});say("অনুমোদিত হয়েছে।");await loadApprovals();loadDashboard()}catch(e){say(e.message)}};
+[s.name,s.roll,s.className,s.fatherName,s.phone].forEach(value=>{
+const td=document.createElement("td");
+td.textContent=value||"";
+tr.appendChild(td);
+});
 
-window.findFeeStudent=async()=>{try{adminOnly();const all=await rows("students");feeStudent=all.find(s=>String(s.roll)=== $("feeRoll").value.trim());if(!feeStudent)throw new Error("শিক্ষার্থী পাওয়া যায়নি।");$("feeStudentInfo").textContent=`নাম: ${feeStudent.name} | শ্রেণি: ${feeStudent.class} | রোল: ${feeStudent.roll}`}catch(e){say(e.message)}};
-window.addFeeItem=()=>{const name=$("feeDetails").value.trim(),amount=Number($("feeAmount").value);if(!name||amount<=0)return say("ফি-এর বিবরণ ও সঠিক পরিমাণ দিন।");feeItems.push({name,amount});$("feeItems").innerHTML=feeItems.map(x=>`<p>${esc(x.name)}: ${x.amount} টাকা</p>`).join("");$("feeTotal").textContent="মোট: "+feeItems.reduce((a,b)=>a+b.amount,0)+" টাকা";$("feeDetails").value="";$("feeAmount").value=""};
-window.saveFee=async()=>{try{adminOnly();if(!feeStudent)throw new Error("আগে শিক্ষার্থী খুঁজুন।");const total=feeItems.reduce((a,b)=>a+b.amount,0),paid=Number($("paidAmount").value);if(!total||paid<=0||paid>total)throw new Error("জমার পরিমাণ সঠিক নয়।");const date=$("feeDate").value||today(),ref=await addDoc(collection(db,"fees"),{studentId:feeStudent.id,studentName:feeStudent.name,class:feeStudent.class,roll:feeStudent.roll,items:feeItems,total,paid,due:total-paid,date,comment:$("feeComment").value,createdBy:currentUser.uid,createdAt:serverTimestamp()});$("receipt").innerHTML=`<h3>ইসলামপুর উচ্চ বিদ্যালয়</h3><p>রশিদ নম্বর: ${ref.id}</p><p>নাম: ${esc(feeStudent.name)}</p><p>শ্রেণি: ${esc(feeStudent.class)} | রোল: ${esc(feeStudent.roll)}</p><p>মোট: ${total} টাকা | জমা: ${paid} টাকা | বাকি: ${total-paid} টাকা</p><p>তারিখ: ${esc(date)}</p>`;feeItems=[];$("feeItems").innerHTML="";$("feeTotal").textContent="মোট: ০ টাকা";$("paidAmount").value="";say("ফি সংরক্ষণ হয়েছে।");}catch(e){say(e.message)}};
-window.loadFeeReport=async()=>{try{adminOnly();const month=$("feeReportMonth").value,list=(await rows("fees")).filter(x=>!month||x.date?.startsWith(month));const total=list.reduce((a,b)=>a+Number(b.total||0),0),paid=list.reduce((a,b)=>a+Number(b.paid||0),0),due=list.reduce((a,b)=>a+Number(b.due||0),0);$("feeReportBox").innerHTML=`মোট ফি: ${total} টাকা<br>জমা: ${paid} টাকা<br>বাকি: ${due} টাকা`}catch(e){say(e.message)}};
+const td=document.createElement("td");
+const btn=document.createElement("button");
+btn.textContent="Delete";
+btn.className="danger";
+btn.onclick=()=>removeStudent(item.id);
+td.appendChild(btn);
+tr.appendChild(td);
+list.appendChild(tr);
+});
+}catch(error){
+saveMsg.textContent="তালিকা লোড হয়নি: "+error.message;
+}
+}
 
-window.addNotice=async()=>{try{adminOnly();const title=$("noticeTitle").value.trim(),text=$("noticeText").value.trim();if(!title||!text)throw new Error("নোটিশের শিরোনাম ও বিবরণ দিন।");await addDoc(collection(db,"notices"),{title,text,published:true,date:today(),createdBy:currentUser.uid,createdAt:serverTimestamp()});$("noticeTitle").value="";$("noticeText").value="";say("নোটিশ প্রকাশ হয়েছে।");await loadNotices();loadDashboard()}catch(e){say(e.message)}};
-window.loadNotices=async()=>{try{const list=(await rows("notices")).filter(n=>n.published!==false);$("noticeList").innerHTML=list.map(n=>`<div class="card"><b>${esc(n.title)}</b><p>${esc(n.text)}</p><small>${esc(n.date||"")}</small></div>`).join("")||"কোনো নোটিশ নেই"}catch(e){$("noticeList").textContent=e.message}};
-
-window.addMark=()=>{const name=$("subjectName").value.trim(),mark=Number($("subjectMark").value),full=Number($("subjectFull").value);if(!name||!full||mark<0||mark>full)return say("বিষয়, প্রাপ্ত নম্বর ও পূর্ণ নম্বর সঠিকভাবে দিন।");marks.push({name,mark,full});$("marksList").innerHTML=marks.map(m=>`<p>${esc(m.name)}: ${m.mark}/${m.full}</p>`).join("");$("subjectName").value="";$("subjectMark").value="";$("subjectFull").value=""};
-window.saveResult=async()=>{try{adminOnly();const roll=$("resultRoll").value.trim(),name=$("resultName").value.trim();if(!roll||!name||!marks.length)throw new Error("রোল, নাম ও বিষয়ভিত্তিক নম্বর দিন।");const total=marks.reduce((a,b)=>a+b.mark,0),fullMarks=marks.reduce((a,b)=>a+b.full,0),percent=total/fullMarks*100;const grade=percent>=80?"A+":percent>=70?"A":percent>=60?"A-":percent>=50?"B":percent>=40?"C":percent>=33?"D":"F";await addDoc(collection(db,"results"),{exam:$("resultExam").value,year:Number($("resultYear").value),class:$("resultClass").value,roll,name,marks,total,fullMarks,percentage:Number(percent.toFixed(2)),grade,published:true,createdAt:serverTimestamp()});marks=[];$("marksList").innerHTML="";say("ফলাফল প্রকাশ হয়েছে।")}catch(e){say(e.message)}};
-window.publicSearch=async()=>{try{const cls=$("publicClass").value,exam=$("publicExam").value,year=Number($("publicYear").value),roll=$("publicRoll").value.trim();if(!cls||!roll)throw new Error("শ্রেণি ও রোল দিন।");const s=await getDocs(query(collection(db,"results"),where("published","==",true)));const r=s.docs.map(d=>d.data()).find(x=>String(x.class)===cls&&x.exam===exam&&Number(x.year)===year&&String(x.roll)===roll);if(!r){$("publicResultBox").textContent="কোনো ফলাফল পাওয়া যায়নি।";return}$("publicResultBox").innerHTML=`<div class="card" id="publicPrint"><h3>${esc(r.name)}</h3><p>শ্রেণি: ${esc(r.class)} | রোল: ${esc(r.roll)}</p><p>পরীক্ষা: ${esc(r.exam)} | বছর: ${esc(r.year)}</p>${r.marks.map(m=>`<p>${esc(m.name)}: ${m.mark}/${m.full}</p>`).join("")}<b>মোট: ${r.total}/${r.fullMarks}</b><p>গ্রেড: ${esc(r.grade||"")}</p></div><button onclick="printArea('publicPrint')">ফলাফল প্রিন্ট</button>`}catch(e){$("publicResultBox").textContent="ফলাফল সমস্যা: "+e.message}};
-window.printArea=id=>{const el=$(id);if(!el)return;const w=window.open("","_blank");if(!w){say("ব্রাউজারে Pop-up অনুমতি দিন।");return}w.document.write(`<html lang="bn"><head><meta charset="UTF-8"><title>ইসলামপুর উচ্চ বিদ্যালয়</title><style>body{font-family:Arial,"Noto Sans Bengali",sans-serif;margin:15mm} .idcard{margin:10px auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #222;padding:7px}@page{size:A4;margin:12mm}</style></head><body>${el.innerHTML}</body></html>`);w.document.close();w.onload=()=>{w.focus();w.print()}};
+async function removeStudent(id){
+if(!adminReady || !confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
+try{
+await deleteDoc(doc(db,"students",id));
+await loadStudents();
+}catch(e){
+saveMsg.textContent="মুছতে সমস্যা: "+e.message;
+}
+}
 </script>
-</body></html>
+</body>
+</html>
