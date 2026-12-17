@@ -43,12 +43,23 @@ button{
  cursor:pointer;
 }
 button.danger{background:#c62828}
-.hidden{display:none}
+.hidden{display:none!important}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border:1px solid #ddd}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
 th{background:#e7f5ee}
-.message{padding:10px;color:#075e45}
+.message{padding:8px;overflow-wrap:anywhere}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:12px;
+}
+.stat{
+ background:#e7f5ee;
+ padding:15px;
+ border-radius:10px;
+ text-align:center;
+}
 </style>
 </head>
 
@@ -64,9 +75,15 @@ th{background:#e7f5ee}
 <!-- LOGIN -->
 <div class="card" id="loginBox">
 <h3>Admin Login</h3>
-<input id="email" type="email" placeholder="Admin Email">
-<input id="password" type="password" placeholder="Password">
+
+<input id="email" type="email"
+placeholder="Admin Email" required>
+
+<input id="password" type="password"
+placeholder="Password" required>
+
 <button id="loginBtn">লগইন</button>
+
 <p id="loginMsg" class="message"></p>
 </div>
 
@@ -74,23 +91,36 @@ th{background:#e7f5ee}
 <div id="dashboard" class="hidden">
 
 <div class="card">
-<h3>ড্যাশবোর্ড</h3>
-<p>স্বাগতম, Admin</p>
+<h3>স্বাগতম, Admin</h3>
+<p>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট প্যানেল</p>
 <button id="logoutBtn">লগআউট</button>
 </div>
 
-<!-- STUDENT FORM -->
+<!-- STATS -->
+<div class="card">
+<h3>ড্যাশবোর্ড</h3>
+<div class="stats">
+<div class="stat">
+<h2 id="totalStudents">0</h2>
+<p>মোট শিক্ষার্থী</p>
+</div>
+</div>
+</div>
+
+<!-- STUDENT ADMISSION -->
 <div class="card">
 <h3>নতুন শিক্ষার্থী ভর্তি</h3>
 
 <form id="studentForm">
 
-<input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
+<input id="studentName"
+placeholder="শিক্ষার্থীর নাম" required>
 
-<input id="roll" placeholder="রোল নম্বর" required>
+<input id="roll"
+placeholder="রোল নম্বর" required>
 
 <select id="className" required>
-<option value="">শ্রেণি নির্বাচন</option>
+<option value="">শ্রেণি নির্বাচন করুন</option>
 <option>ষষ্ঠ</option>
 <option>সপ্তম</option>
 <option>অষ্টম</option>
@@ -98,9 +128,11 @@ th{background:#e7f5ee}
 <option>দশম</option>
 </select>
 
-<input id="fatherName" placeholder="পিতার নাম">
+<input id="fatherName"
+placeholder="পিতার নাম">
 
-<input id="phone" placeholder="মোবাইল নম্বর">
+<input id="phone"
+placeholder="মোবাইল নম্বর">
 
 <button type="submit">শিক্ষার্থীর তথ্য সেভ করুন</button>
 
@@ -112,6 +144,8 @@ th{background:#e7f5ee}
 <!-- STUDENT LIST -->
 <div class="card">
 <h3>শিক্ষার্থীদের তালিকা</h3>
+
+<button id="refreshBtn">তালিকা রিফ্রেশ করুন</button>
 
 <div class="table-wrap">
 <table>
@@ -170,7 +204,10 @@ appId: "1:333169724117:web:38de197622db607040f05c",
 measurementId: "G-CYFVXT35ZF"
 };
 
-// INITIALIZE
+// OLD ADMIN UID
+const ADMIN_UID = "l8vmlPjucLa1pCFoucOB7D9Wlkt1";
+
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -180,8 +217,10 @@ const $ = id => document.getElementById(id);
 let adminReady = false;
 
 // LOGIN
-$("loginBtn").addEventListener("click", async()=>{
+$("loginBtn").addEventListener("click",async()=>{
+
 try{
+
 $("loginMsg").textContent="লগইন হচ্ছে...";
 
 await signInWithEmailAndPassword(
@@ -189,33 +228,58 @@ auth,
 $("email").value.trim(),
 $("password").value
 );
+
 }catch(error){
-$("loginMsg").textContent="লগইন সমস্যা: "+error.message;
+
+$("loginMsg").textContent=
+"লগইন সমস্যা: "+error.message;
+
 }
+
 });
 
-// AUTH CHECK
+// ADMIN AUTHENTICATION
 onAuthStateChanged(auth,async(user)=>{
 
 adminReady=false;
 
 if(!user){
+
 $("loginBox").classList.remove("hidden");
 $("dashboard").classList.add("hidden");
+
 return;
 }
 
 try{
 
-const adminRef=doc(db,"admins",user.uid);
-const adminSnap=await getDoc(adminRef);
+// আগের Admin UID যাচাই
+if(user.uid !== ADMIN_UID){
 
-if(!adminSnap.exists() || adminSnap.data().role!=="admin"){
-$("loginMsg").textContent="আপনার Admin অনুমতি নেই।";
+$("loginMsg").textContent=
+"এই অ্যাকাউন্টটি অনুমোদিত Admin নয়।";
+
 await signOut(auth);
 return;
+
 }
 
+// আগের users Collection যাচাই
+const userRef=doc(db,"users",user.uid);
+const userSnap=await getDoc(userRef);
+
+if(!userSnap.exists() ||
+userSnap.data().role !== "admin"){
+
+$("loginMsg").textContent=
+"users Collection-এ Admin অনুমতি পাওয়া যায়নি।";
+
+await signOut(auth);
+return;
+
+}
+
+// ADMIN APPROVED
 adminReady=true;
 
 $("loginBox").classList.add("hidden");
@@ -225,7 +289,9 @@ await loadStudents();
 
 }catch(error){
 
-$("loginMsg").textContent="Admin যাচাই সমস্যা: "+error.message;
+$("loginMsg").textContent=
+"Admin যাচাই সমস্যা: "+error.message;
+
 $("loginBox").classList.remove("hidden");
 $("dashboard").classList.add("hidden");
 
@@ -235,7 +301,10 @@ $("dashboard").classList.add("hidden");
 
 // LOGOUT
 $("logoutBtn").addEventListener("click",async()=>{
+
+adminReady=false;
 await signOut(auth);
+
 });
 
 // SAVE STUDENT
@@ -264,7 +333,8 @@ createdBy:auth.currentUser.uid
 
 });
 
-$("saveMsg").textContent="শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে!";
+$("saveMsg").textContent=
+"শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে।";
 
 $("studentForm").reset();
 
@@ -272,7 +342,8 @@ await loadStudents();
 
 }catch(error){
 
-$("saveMsg").textContent="সেভ সমস্যা: "+error.message;
+$("saveMsg").textContent=
+"সেভ সমস্যা: "+error.message;
 
 }
 
@@ -285,17 +356,29 @@ if(!adminReady)return;
 
 try{
 
-const snapshot=await getDocs(collection(db,"students"));
+const snapshot=await getDocs(
+collection(db,"students")
+);
 
 const list=$("studentList");
 list.innerHTML="";
 
+let total=0;
+
 snapshot.forEach(item=>{
+
+total++;
 
 const s=item.data();
 const tr=document.createElement("tr");
 
-[s.name,s.roll,s.className,s.fatherName,s.phone].forEach(value=>{
+[
+s.name,
+s.roll,
+s.className,
+s.fatherName,
+s.phone
+].forEach(value=>{
 
 const td=document.createElement("td");
 td.textContent=value||"";
@@ -306,7 +389,7 @@ tr.appendChild(td);
 const td=document.createElement("td");
 const btn=document.createElement("button");
 
-btn.textContent="Delete";
+btn.textContent="মুছুন";
 btn.className="danger";
 
 btn.onclick=()=>removeStudent(item.id);
@@ -318,9 +401,12 @@ list.appendChild(tr);
 
 });
 
+$("totalStudents").textContent=total;
+
 }catch(error){
 
-$("saveMsg").textContent="তালিকা সমস্যা: "+error.message;
+$("saveMsg").textContent=
+"তালিকা লোড সমস্যা: "+error.message;
 
 }
 
@@ -331,23 +417,27 @@ async function removeStudent(id){
 
 if(!adminReady)return;
 
-if(!confirm("শিক্ষার্থীর তথ্য মুছে ফেলবেন?"))return;
+if(!confirm("এই শিক্ষার্থীর তথ্য মুছে ফেলবেন?"))return;
 
 try{
 
 await deleteDoc(doc(db,"students",id));
 
-await loadStudents();
+$("saveMsg").textContent="তথ্য মুছে ফেলা হয়েছে।";
 
-$("saveMsg").textContent="শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।";
+await loadStudents();
 
 }catch(error){
 
-$("saveMsg").textContent="Delete সমস্যা: "+error.message;
+$("saveMsg").textContent=
+"মুছতে সমস্যা: "+error.message;
 
 }
 
 }
+
+// REFRESH
+$("refreshBtn").addEventListener("click",loadStudents);
 
 </script>
 </body>
