@@ -5,22 +5,53 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ইসলামপুর উচ্চ বিদ্যালয় ম্যানেজমেন্ট</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#075e45;color:white;padding:18px;text-align:center}
-.container{max-width:1000px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 10px #0001}
-input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
-button{background:#087b55;color:white;border:0;cursor:pointer}
+body{
+ margin:0;
+ font-family:Arial,"Noto Sans Bengali",sans-serif;
+ background:#f1f5f9;
+ color:#172033;
+}
+header{
+ background:#075e45;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+.container{max-width:1100px;margin:auto;padding:15px}
+.card{
+ background:white;
+ padding:20px;
+ margin:15px 0;
+ border-radius:12px;
+ box-shadow:0 2px 10px #0001;
+}
+input,select,button{
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ border:1px solid #ddd;
+ border-radius:7px;
+ font-size:15px;
+}
+button{
+ background:#087b55;
+ color:white;
+ border:none;
+ cursor:pointer;
+}
 button.danger{background:#c62828}
 .hidden{display:none}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px;border:1px solid #ddd;text-align:left}
 .table-wrap{overflow-x:auto}
-#message{padding:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border:1px solid #ddd}
+th{background:#e7f5ee}
+.message{padding:10px;color:#075e45}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -30,14 +61,16 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 
 <div class="container">
 
+<!-- LOGIN -->
 <div class="card" id="loginBox">
 <h3>Admin Login</h3>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">লগইন</button>
-<p id="loginMsg"></p>
+<p id="loginMsg" class="message"></p>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
 <div class="card">
@@ -46,28 +79,40 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 <button id="logoutBtn">লগআউট</button>
 </div>
 
+<!-- STUDENT FORM -->
 <div class="card">
 <h3>নতুন শিক্ষার্থী ভর্তি</h3>
+
 <form id="studentForm">
+
 <input id="studentName" placeholder="শিক্ষার্থীর নাম" required>
+
 <input id="roll" placeholder="রোল নম্বর" required>
+
 <select id="className" required>
-<option value="">শ্রেণি নির্বাচন করুন</option>
+<option value="">শ্রেণি নির্বাচন</option>
 <option>ষষ্ঠ</option>
 <option>সপ্তম</option>
 <option>অষ্টম</option>
 <option>নবম</option>
 <option>দশম</option>
 </select>
+
 <input id="fatherName" placeholder="পিতার নাম">
+
 <input id="phone" placeholder="মোবাইল নম্বর">
+
 <button type="submit">শিক্ষার্থীর তথ্য সেভ করুন</button>
+
 </form>
-<p id="saveMsg"></p>
+
+<p id="saveMsg" class="message"></p>
 </div>
 
+<!-- STUDENT LIST -->
 <div class="card">
 <h3>শিক্ষার্থীদের তালিকা</h3>
+
 <div class="table-wrap">
 <table>
 <thead>
@@ -80,6 +125,7 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 <th>Action</th>
 </tr>
 </thead>
+
 <tbody id="studentList"></tbody>
 </table>
 </div>
@@ -89,151 +135,220 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 </div>
 
 <script type="module">
-import { initializeApp }
+
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+getAuth,
+onAuthStateChanged,
+signInWithEmailAndPassword,
+signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
-getFirestore,collection,addDoc,getDocs,deleteDoc,doc
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+getFirestore,
+collection,
+addDoc,
+getDocs,
+deleteDoc,
+doc,
+getDoc
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// নিজের Firebase Config বসাও
+// FIREBASE CONFIG
 const firebaseConfig = {
-apiKey: "YOUR_API_KEY",
+apiKey: "AIzaSyBhlOde5sNC3X6CXVpA3XzbRywp2oL5vl4",
 authDomain: "islampur-school-management.firebaseapp.com",
+databaseURL: "https://islampur-school-management-default-rtdb.asia-southeast1.firebasedatabase.app",
 projectId: "islampur-school-management",
 storageBucket: "islampur-school-management.firebasestorage.app",
-messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-appId: "YOUR_APP_ID"
+messagingSenderId: "333169724117",
+appId: "1:333169724117:web:38de197622db607040f05c",
+measurementId: "G-CYFVXT35ZF"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+// INITIALIZE
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const loginBox=document.getElementById("loginBox");
-const dashboard=document.getElementById("dashboard");
-const loginMsg=document.getElementById("loginMsg");
-const saveMsg=document.getElementById("saveMsg");
+const $ = id => document.getElementById(id);
 
-let adminReady=false;
+let adminReady = false;
 
-document.getElementById("loginBtn").onclick=async()=>{
+// LOGIN
+$("loginBtn").addEventListener("click", async()=>{
 try{
-loginMsg.textContent="লগইন হচ্ছে...";
+$("loginMsg").textContent="লগইন হচ্ছে...";
+
 await signInWithEmailAndPassword(
 auth,
-document.getElementById("email").value.trim(),
-document.getElementById("password").value
+$("email").value.trim(),
+$("password").value
 );
-}catch(e){
-loginMsg.textContent="লগইন ব্যর্থ: "+e.message;
+}catch(error){
+$("loginMsg").textContent="লগইন সমস্যা: "+error.message;
 }
-};
+});
 
+// AUTH CHECK
 onAuthStateChanged(auth,async(user)=>{
+
 adminReady=false;
+
 if(!user){
-loginBox.classList.remove("hidden");
-dashboard.classList.add("hidden");
+$("loginBox").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
 return;
 }
+
 try{
+
 const adminRef=doc(db,"admins",user.uid);
-const {getDoc}=await import(
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-);
 const adminSnap=await getDoc(adminRef);
 
 if(!adminSnap.exists() || adminSnap.data().role!=="admin"){
-loginMsg.textContent="আপনার Admin অনুমতি নেই।";
+$("loginMsg").textContent="আপনার Admin অনুমতি নেই।";
 await signOut(auth);
 return;
 }
 
 adminReady=true;
-loginBox.classList.add("hidden");
-dashboard.classList.remove("hidden");
+
+$("loginBox").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+
 await loadStudents();
 
-}catch(e){
-loginBox.classList.remove("hidden");
-dashboard.classList.add("hidden");
-loginMsg.textContent="অনুমতি যাচাই সমস্যা: "+e.message;
+}catch(error){
+
+$("loginMsg").textContent="Admin যাচাই সমস্যা: "+error.message;
+$("loginBox").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+
 }
+
 });
 
-document.getElementById("logoutBtn").onclick=()=>{
-signOut(auth);
-};
+// LOGOUT
+$("logoutBtn").addEventListener("click",async()=>{
+await signOut(auth);
+});
 
-document.getElementById("studentForm").onsubmit=async(e)=>{
+// SAVE STUDENT
+$("studentForm").addEventListener("submit",async(e)=>{
+
 e.preventDefault();
+
 if(!adminReady || !auth.currentUser){
-saveMsg.textContent="আগে Admin Login করুন।";
+$("saveMsg").textContent="Admin Login প্রয়োজন।";
 return;
 }
+
 try{
-saveMsg.textContent="তথ্য সেভ হচ্ছে...";
+
+$("saveMsg").textContent="তথ্য সেভ হচ্ছে...";
+
 await addDoc(collection(db,"students"),{
-name:document.getElementById("studentName").value.trim(),
-roll:document.getElementById("roll").value.trim(),
-className:document.getElementById("className").value,
-fatherName:document.getElementById("fatherName").value.trim(),
-phone:document.getElementById("phone").value.trim(),
+
+name:$("studentName").value.trim(),
+roll:$("roll").value.trim(),
+className:$("className").value,
+fatherName:$("fatherName").value.trim(),
+phone:$("phone").value.trim(),
 createdAt:new Date().toISOString(),
 createdBy:auth.currentUser.uid
-});
-saveMsg.textContent="শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে।";
-e.target.reset();
-await loadStudents();
-}catch(error){
-saveMsg.textContent="সেভ হয়নি: "+error.message;
-}
-};
 
+});
+
+$("saveMsg").textContent="শিক্ষার্থীর তথ্য সফলভাবে সেভ হয়েছে!";
+
+$("studentForm").reset();
+
+await loadStudents();
+
+}catch(error){
+
+$("saveMsg").textContent="সেভ সমস্যা: "+error.message;
+
+}
+
+});
+
+// LOAD STUDENTS
 async function loadStudents(){
+
 if(!adminReady)return;
+
 try{
-const snap=await getDocs(collection(db,"students"));
-const list=document.getElementById("studentList");
+
+const snapshot=await getDocs(collection(db,"students"));
+
+const list=$("studentList");
 list.innerHTML="";
-snap.forEach(item=>{
+
+snapshot.forEach(item=>{
+
 const s=item.data();
 const tr=document.createElement("tr");
 
 [s.name,s.roll,s.className,s.fatherName,s.phone].forEach(value=>{
+
 const td=document.createElement("td");
 td.textContent=value||"";
 tr.appendChild(td);
+
 });
 
 const td=document.createElement("td");
 const btn=document.createElement("button");
+
 btn.textContent="Delete";
 btn.className="danger";
+
 btn.onclick=()=>removeStudent(item.id);
+
 td.appendChild(btn);
 tr.appendChild(td);
+
 list.appendChild(tr);
+
 });
+
 }catch(error){
-saveMsg.textContent="তালিকা লোড হয়নি: "+error.message;
-}
+
+$("saveMsg").textContent="তালিকা সমস্যা: "+error.message;
+
 }
 
+}
+
+// DELETE STUDENT
 async function removeStudent(id){
-if(!adminReady || !confirm("শিক্ষার্থী মুছে ফেলবেন?"))return;
+
+if(!adminReady)return;
+
+if(!confirm("শিক্ষার্থীর তথ্য মুছে ফেলবেন?"))return;
+
 try{
+
 await deleteDoc(doc(db,"students",id));
+
 await loadStudents();
-}catch(e){
-saveMsg.textContent="মুছতে সমস্যা: "+e.message;
+
+$("saveMsg").textContent="শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।";
+
+}catch(error){
+
+$("saveMsg").textContent="Delete সমস্যা: "+error.message;
+
 }
+
 }
+
 </script>
 </body>
 </html>
